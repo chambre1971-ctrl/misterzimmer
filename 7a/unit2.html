@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 2 – Let's go to Scotland</title>
+<style>
+  :root { --navy:#1f3a5f; --blue:#1f5fa8; --line:#c9d3df; --stripe:#f2f5f9; --sec:#dde5f0; --muted:#55606e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:#1c2430; background:#fff; }
+  header { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; justify-content:space-between; }
+  header h1 { font-size:1.15rem; margin:0; font-weight:600; }
+  .controls { display:flex; gap:8px; align-items:center; font-size:.9rem; }
+  .controls button { font:inherit; border:1px solid rgba(255,255,255,.5); background:transparent; color:#fff; border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .controls button[aria-pressed="true"] { background:#fff; color:var(--navy); }
+  main { max-width:1000px; margin:0 auto; padding:16px 16px 60px; }
+  .hint { color:var(--muted); font-size:.92rem; margin:4px 0 16px; }
+  h2 { font-size:1rem; color:var(--navy); background:var(--sec); margin:22px 0 0; padding:9px 12px; border-radius:8px 8px 0 0; }
+  .list { border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; overflow:hidden; }
+  .row { display:grid; grid-template-columns:42px minmax(170px,1.1fr) 1.4fr 1.4fr; gap:0 14px; padding:12px 12px; border-top:1px solid var(--line); align-items:start; }
+  .row:first-child { border-top:none; }
+  .row:nth-child(even) { background:var(--stripe); }
+  .num { color:var(--muted); text-align:right; padding-top:3px; font-variant-numeric:tabular-nums; }
+  .word { all:unset; cursor:pointer; color:var(--blue); font-weight:700; font-size:1.05rem; line-height:1.3; border-radius:6px; padding:2px 4px; margin:-2px -4px; -webkit-tap-highlight-color:transparent; }
+  .word::after { content:" \25B6"; font-size:.75em; }
+  .word:focus-visible { outline:2px solid var(--blue); }
+  .word.playing { background:#dbe8f8; }
+  .meta { color:var(--muted); font-size:.85rem; margin-top:3px; }
+  .meta i { font-style:italic; }
+  .expl { line-height:1.4; }
+  .ex { font-style:italic; line-height:1.4; cursor:pointer; }
+  .ex:hover { color:var(--blue); }
+  .ex.playing { color:var(--blue); }
+  .warn { display:none; background:#fff4d6; border:1px solid #e8c766; padding:10px 12px; border-radius:8px; margin-bottom:14px; }
+  @media (max-width:700px) {
+    .row { grid-template-columns:34px 1fr; }
+    .expl, .ex { grid-column:2; margin-top:6px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Unit 2 – Let's go to Scotland</h1>
+  <div class="controls">
+    <span>Speed:</span>
+    <button type="button" id="normal" aria-pressed="true">Normal</button>
+    <button type="button" id="slow" aria-pressed="false">Slow</button>
+  </div>
+</header>
+<main>
+  <div class="warn" id="warn">Your browser can't read words aloud. Please try Safari or Chrome.</div>
+  <p class="hint">Tap a blue word to hear it. Tap an example sentence to hear the whole sentence.</p>
+  <div id="content"></div>
+</main>
+<script>
+const DATA = {"class": "7a", "topic": "Unit 2 – Let's go to Scotland", "date": "03.12.2026", "audio": true, "words": [{"section": "Introduction"}, {"word": "fringe", "pos": "n", "ipa": "/frɪndʒ/", "explanation": "a group of people or events that are not part of the main group", "example": "The Edinburgh Festival Fringe has thousands of small shows."}, {"word": "historic", "pos": "adj", "ipa": "/hɪˈstɒrɪk/", "explanation": "important in history; famous because of something that happened in the past", "example": "Edinburgh Castle is a historic building."}, {"word": "typically", "pos": "adv", "ipa": "/ˈtɪpɪkli/", "explanation": "usually; in the way that is normal for a person or a place", "example": "Scottish weather is typically cool and wet."}, {"word": "haggis", "pos": "n", "ipa": "/ˈhæɡɪs/", "explanation": "a traditional Scottish dish made from sheep's heart, liver and lungs, oats and onions", "example": "On Burns Night many Scots eat haggis."}, {"word": "tartan", "pos": "n", "ipa": "/ˈtɑːtn/", "explanation": "a pattern of coloured squares and lines, typical of Scotland", "example": "Every Scottish clan has its own tartan."}, {"word": "kilt", "pos": "n", "ipa": "/kɪlt/", "explanation": "a traditional Scottish skirt for men, usually made of tartan", "example": "The piper was wearing a kilt."}, {"word": "bagpipes", "pos": "n, pl", "ipa": "/ˈbæɡpaɪps/", "explanation": "a Scottish music instrument: you blow air into a bag and it comes out through pipes", "example": "You can hear the bagpipes all over the Royal Mile."}, {"word": "independence", "pos": "n", "ipa": "/ˌɪndɪˈpendəns/", "explanation": "freedom from the control of another country", "example": "The USA declared its independence from Britain in 1776."}, {"word": "loch", "pos": "n", "ipa": "/lɒx/, /lɒk/", "explanation": "a lake in Scotland", "example": "Loch Ness is famous for its monster."}, {"word": "referendum", "pos": "n", "ipa": "/ˌrefəˈrendəm/", "explanation": "a vote in which all the people of a country decide about one important question", "example": "In 2014 Scotland held a referendum about leaving the UK."}, {"word": "flag", "pos": "n", "ipa": "/flæɡ/", "explanation": "a piece of cloth with a special pattern that is the symbol of a country", "example": "The Scottish flag is blue with a white cross."}, {"word": "thistle", "pos": "n", "ipa": "/ˈθɪsl/", "explanation": "a wild plant with sharp points and purple flowers", "example": "The thistle is the national flower of Scotland."}, {"section": "Station 1: A new Holly?", "new_page": true}, {"word": "backpack", "pos": "n", "ipa": "/ˈbækpæk/", "explanation": "a bag that you carry on your back", "example": "Holly put her water bottle in her backpack."}, {"word": "since", "pos": "prep", "ipa": "/sɪns/", "explanation": "from a point in time in the past until now", "example": "I have been at EGD since 2024."}, {"word": "for", "pos": "prep", "ipa": "/fɔː/", "explanation": "used to say how long something has lasted until now", "example": "I have been at EGD for two years."}, {"word": "to look forward to", "pos": "phr", "ipa": "/lʊk ˈfɔːwəd tə/", "lookup": "look forward to", "explanation": "to be happy and excited about something that is going to happen", "example": "I'm looking forward to our trip to Scotland."}, {"word": "period", "pos": "n", "ipa": "/ˈpɪəriəd/", "explanation": "a length of time", "example": "The castle was built in a period of war."}, {"word": "to produce", "pos": "v", "ipa": "/prəˈdjuːs/", "explanation": "to make or grow things, often in large amounts", "example": "Scotland produces a lot of salmon."}, {"word": "litre", "pos": "n", "ipa": "/ˈliːtə/", "explanation": "a unit for measuring liquids (= 1,000 ml)", "example": "This bottle holds one litre of water."}, {"word": "party", "pos": "n", "ipa": "/ˈpɑːti/", "explanation": "a group of people with the same political ideas who want to govern a country", "example": "Labour and the Conservatives are the two biggest political parties in the UK."}, {"word": "to campaign (for)", "pos": "v", "ipa": "/kæmˈpeɪn/", "explanation": "to do a lot of things to get support for an idea or to win an election", "example": "Many young people campaigned for Scottish independence."}, {"word": "shinty", "pos": "n", "ipa": "/ˈʃɪnti/", "explanation": "a Scottish team sport similar to hockey, played with sticks and a small ball", "example": "Shinty is very popular in the Highlands."}, {"word": "gig", "pos": "n", "ipa": "/ɡɪɡ/", "explanation": "(informal) a concert of pop or rock music", "example": "The band played a gig in Glasgow last night."}, {"word": "drums", "pos": "n, pl", "ipa": "/drʌmz/", "explanation": "a music instrument that you hit with sticks", "example": "My brother plays the drums in a band."}, {"word": "official", "pos": "adj", "ipa": "/əˈfɪʃl/", "explanation": "decided or accepted by the government or by people in power", "example": "Gaelic is an official language in Scotland."}, {"word": "anthem", "pos": "n", "ipa": "/ˈænθəm/", "explanation": "the official song of a country", "example": "The fans sang the national anthem before the match."}, {"word": "several", "pos": "det", "ipa": "/ˈsevrəl/", "explanation": "more than two, but not many", "example": "We stayed in Edinburgh for several days."}, {"word": "to defeat", "pos": "v", "ipa": "/dɪˈfiːt/", "explanation": "to win against somebody in a war, a fight or a game", "example": "Robert the Bruce defeated the English army in 1314."}, {"word": "soldier", "pos": "n", "ipa": "/ˈsəʊldʒə/", "explanation": "a person who is in an army and fights in wars", "example": "Hundreds of soldiers died in the battle."}, {"section": "Station 2: Is that made with meat?", "new_page": true}, {"word": "meat", "pos": "n", "ipa": "/miːt/", "explanation": "the parts of an animal that people eat as food", "example": "Haggis is made with meat."}, {"word": "vegetable", "pos": "n", "ipa": "/ˈvedʒtəbl/", "explanation": "a plant or part of a plant that you eat, e.g. carrots or potatoes", "example": "Turnips are a typical Scottish vegetable."}, {"word": "vegetarian", "pos": "n", "ipa": "/ˌvedʒəˈteəriən/", "explanation": "a person who doesn't eat meat or fish", "example": "There is a special haggis for vegetarians."}, {"word": "jacket", "pos": "n", "ipa": "/ˈdʒækɪt/", "explanation": "a short coat", "example": "Take a jacket – it's cold in the Highlands."}, {"word": "to pull down", "pos": "phr v", "ipa": "/pʊl ˈdaʊn/", "lookup": "pull down", "explanation": "to destroy a building", "example": "They pulled down the old factory and built flats."}, {"word": "industry", "pos": "n", "ipa": "/ˈɪndəstri/", "explanation": "the production of goods, especially in factories", "example": "Glasgow was famous for its shipbuilding industry."}, {"word": "to set off", "pos": "phr v", "forms": "set – set", "ipa": "/set ˈɒf/", "lookup": "set off", "explanation": "to start a journey", "example": "We set off for Inverness early in the morning."}, {"word": "discovery", "pos": "n", "ipa": "/dɪˈskʌvəri/", "explanation": "finding something that nobody knew about before", "example": "The discovery of penicillin saved millions of lives."}, {"word": "clone", "pos": "n", "ipa": "/kləʊn/", "explanation": "an exact copy of an animal or a plant, made from its cells", "example": "Dolly the sheep was the first clone of a mammal."}, {"word": "scientist", "pos": "n", "ipa": "/ˈsaɪəntɪst/", "explanation": "a person who works in biology, physics, chemistry, etc.", "example": "Scottish scientists created Dolly the sheep in 1996."}, {"word": "raincoat", "pos": "n", "ipa": "/ˈreɪnkəʊt/", "explanation": "a coat that keeps you dry in bad weather", "example": "You always need a raincoat in Scotland."}, {"word": "penicillin", "pos": "n", "ipa": "/ˌpenɪˈsɪlɪn/", "explanation": "a medicine that kills bacteria and helps against infections", "example": "Alexander Fleming discovered penicillin in 1928."}, {"word": "steam engine", "pos": "n", "ipa": "/ˈstiːm endʒɪn/", "explanation": "a machine that gets its power from boiling water; it started the Industrial Revolution", "example": "James Watt made the steam engine much better."}, {"word": "mashed potatoes", "pos": "n, pl", "ipa": "/ˌmæʃt pəˈteɪtəʊz/", "explanation": "potatoes that are boiled and then pressed into a soft mass, often with butter and milk", "example": "Haggis is served with mashed potatoes and turnips."}, {"word": "to ban", "pos": "v", "ipa": "/bæn/", "explanation": "to say officially that something is not allowed", "example": "Many schools ban mobile phones in class."}, {"word": "narrow", "pos": "adj", "ipa": "/ˈnærəʊ/", "explanation": "not wide; small from one side to the other", "example": "The old town has lots of narrow streets."}, {"word": "to lead off", "pos": "phr v", "forms": "led – led", "ipa": "/liːd ˈɒf/", "lookup": "lead off", "explanation": "(of a street or path) to start at a place and go away from it", "example": "Lots of small lanes lead off the Royal Mile."}, {"word": "crane", "pos": "n", "ipa": "/kreɪn/", "explanation": "a tall machine with a long arm, used to lift and move heavy things", "example": "A crane lifted the steel onto the ship."}, {"section": "Station 3: Holly's blog"}, {"word": "update", "pos": "n", "ipa": "/ˈʌpdeɪt/", "explanation": "the newest information about something", "example": "Holly posted an update on her blog."}, {"word": "latest", "pos": "adj", "ipa": "/ˈleɪtɪst/", "explanation": "the newest; the most recent", "example": "Have you seen her latest photos?"}, {"word": "pic", "pos": "n", "ipa": "/pɪk/", "lookup": "pic", "explanation": "(informal) short for 'picture'", "example": "Check out my pics from the Isle of Skye!"}, {"word": "actually", "pos": "adv", "ipa": "/ˈæktʃuəli/", "explanation": "used to say what is really true, often when it is surprising", "example": "The castle is actually smaller than in the photos."}, {"word": "in fact", "pos": "phr", "ipa": "/ɪn ˈfækt/", "lookup": "in fact", "explanation": "used to add more details that make what you have just said stronger", "example": "It wasn't cold. In fact, it was really warm."}, {"word": "north, south, east, west", "pos": "n", "ipa": "/nɔːθ, saʊθ, iːst, west/", "lookup": "north", "explanation": "the four main directions on a compass", "example": "Inverness is in the north of Scotland."}, {"word": "to hold", "pos": "v", "forms": "held – held", "ipa": "/həʊld/", "explanation": "to have something in your hand or arms", "example": "She held the map in her hands."}, {"word": "clan", "pos": "n", "ipa": "/klæn/", "explanation": "a large group of Scottish families with the same family name and the same ancestors", "example": "The MacDonalds are one of the biggest Scottish clans."}, {"section": "Skills: How to write a persuasive text"}, {"word": "humour", "pos": "n", "ipa": "/ˈhjuːmə/", "explanation": "the ability to laugh at things or to make other people laugh", "example": "A good persuasive text can use a bit of humour."}, {"word": "final", "pos": "adj", "ipa": "/ˈfaɪnl/", "explanation": "last; coming at the end", "example": "In the final paragraph, sum up your arguments."}, {"word": "further", "pos": "adj", "ipa": "/ˈfɜːðə/", "explanation": "more; extra", "example": "For further information, visit our website."}, {"word": "fascinating", "pos": "adj", "ipa": "/ˈfæsɪneɪtɪŋ/", "explanation": "extremely interesting", "example": "The history of the castle is fascinating."}, {"word": "present", "pos": "n", "ipa": "/ˈpreznt/", "explanation": "the time now", "example": "Scotland's past and present are both exciting."}, {"word": "spectacular", "pos": "adj", "ipa": "/spekˈtækjələ/", "explanation": "very impressive and exciting to look at", "example": "The views from Ben Nevis are spectacular."}, {"word": "cliff", "pos": "n", "ipa": "/klɪf/", "explanation": "a high area of rock with a very steep side, often next to the sea", "example": "Puffins build their nests on the cliffs."}, {"word": "tiny", "pos": "adj", "ipa": "/ˈtaɪni/", "explanation": "very small", "example": "We stayed in a tiny cottage by the sea."}, {"section": "Unit task: Visit Scotland!"}, {"word": "to rent", "pos": "v", "ipa": "/rent/", "explanation": "to pay money to use something that belongs to someone else for some time", "example": "We rented a car to explore the Highlands."}, {"word": "travel agency", "pos": "n", "ipa": "/ˈtrævl eɪdʒənsi/", "explanation": "a company that plans and sells holidays and trips", "example": "We booked our holiday at a travel agency."}, {"section": "Story: I don't believe in ghosts!"}, {"word": "sky", "pos": "n", "ipa": "/skaɪ/", "explanation": "the space above the earth where you can see clouds, the sun and the stars", "example": "The sky was dark and full of clouds."}, {"word": "entrance", "pos": "n", "ipa": "/ˈentrəns/", "explanation": "a door or gate where you go into a place", "example": "We met at the entrance of the castle."}, {"word": "ticket office", "pos": "n", "ipa": "/ˈtɪkɪt ɒfɪs/", "explanation": "a place where you can buy tickets", "example": "The ticket office opens at nine o'clock."}, {"word": "empty", "pos": "adj", "ipa": "/ˈempti/", "explanation": "with nothing or nobody inside", "example": "The castle was dark and empty."}, {"word": "pocket", "pos": "n", "ipa": "/ˈpɒkɪt/", "explanation": "a small bag sewn into clothes for keeping things in", "example": "He put the key in his pocket."}, {"word": "signal", "pos": "n", "ipa": "/ˈsɪɡnəl/", "explanation": "the radio waves a mobile phone needs to make calls", "example": "I can't call you – my phone has no signal."}, {"word": "thick", "pos": "adj", "ipa": "/θɪk/", "explanation": "big from one side to the other; the opposite of 'thin'", "example": "The castle walls are one metre thick."}, {"word": "perhaps", "pos": "adv", "ipa": "/pəˈhæps/", "explanation": "maybe; possibly", "example": "Perhaps there really is a ghost."}, {"word": "wounded", "pos": "adj", "ipa": "/ˈwuːndɪd/", "explanation": "hurt by a gun, a knife, etc., especially in a war", "example": "The wounded soldier couldn't walk."}, {"word": "tower", "pos": "n", "ipa": "/ˈtaʊə/", "explanation": "a tall, narrow building or part of a building", "example": "We climbed to the top of the tower."}, {"word": "wooden", "pos": "adj", "ipa": "/ˈwʊdn/", "explanation": "made of the hard material that trees are made of", "example": "An old wooden door led into the tower."}, {"word": "to realise", "pos": "v", "ipa": "/ˈrɪəlaɪz/", "lookup": "realize", "explanation": "to suddenly understand or notice something", "example": "Then I realised that the door was locked."}, {"word": "to tie (to)", "pos": "v", "ipa": "/taɪ/", "explanation": "to fix things together with string or rope", "example": "They tied the rope to a tree."}, {"word": "rope", "pos": "n", "ipa": "/rəʊp/", "explanation": "very strong, thick string", "example": "He climbed down the wall on a rope."}, {"word": "to hold onto", "pos": "phr v", "forms": "held – held", "ipa": "/həʊld ˈɒntə/", "lookup": "hold onto", "explanation": "to keep something tightly in your hands so you don't fall or lose it", "example": "Hold onto the rope and don't let go!"}, {"word": "crack", "pos": "n", "ipa": "/kræk/", "explanation": "a thin line where something is broken", "example": "There was a crack in the window."}, {"word": "heavy", "pos": "adj", "ipa": "/ˈhevi/", "explanation": "weighing a lot; the opposite of 'light'", "example": "The old door was very heavy."}, {"word": "definitely", "pos": "adv", "ipa": "/ˈdefɪnətli/", "explanation": "certainly; without any doubt", "example": "I'm definitely not going back there at night!"}, {"word": "spider", "pos": "n", "ipa": "/ˈspaɪdə/", "explanation": "a small animal with eight legs that catches insects", "example": "A big spider was sitting in the corner."}, {"word": "to convince", "pos": "v", "ipa": "/kənˈvɪns/", "explanation": "to make somebody believe that something is true", "example": "Nobody could convince him that ghosts don't exist."}, {"word": "web", "pos": "n", "ipa": "/web/", "explanation": "a net of thin threads that a spider makes to catch insects", "example": "The old room was full of spider webs."}, {"section": "Action UK! When Sean comes to visit"}, {"word": "neighbourhood", "pos": "n", "ipa": "/ˈneɪbəhʊd/", "lookup": "neighbourhood", "explanation": "the area of a town around your home", "example": "Lots of elderly people live in our neighbourhood."}, {"word": "elderly", "pos": "adj", "ipa": "/ˈeldəli/", "explanation": "a polite word for 'old'", "example": "Sean helped an elderly lady with her shopping."}, {"word": "inventor", "pos": "n", "ipa": "/ɪnˈventə/", "explanation": "a person who designs or makes something completely new", "example": "Alexander Graham Bell was a Scottish inventor."}, {"word": "tin can", "pos": "n", "ipa": "/ˌtɪn ˈkæn/", "lookup": "tin can", "explanation": "a metal container for food or drinks", "example": "You can buy peas in tin cans."}, {"word": "to switch", "pos": "v", "ipa": "/swɪtʃ/", "explanation": "to change from one thing to another", "example": "Let's switch to another channel."}, {"word": "versus (vs.)", "pos": "prep", "ipa": "/ˈvɜːsəs/", "explanation": "against (in a sports game or in court)", "example": "Tonight it's Celtic versus Rangers."}, {"word": "rotary phone", "pos": "n", "ipa": "/ˈrəʊtəri fəʊn/", "lookup": "rotary phone", "explanation": "an old-fashioned phone with a round dial that you turn to choose the numbers", "example": "My grandma still has a rotary phone."}]};
+
+const content = document.getElementById('content');
+let list = null, n = 0;
+for (const w of DATA.words) {
+  if (w.section) {
+    const h = document.createElement('h2'); h.textContent = w.section; content.appendChild(h);
+    list = document.createElement('div'); list.className = 'list'; content.appendChild(list);
+    continue;
+  }
+  n++;
+  const row = document.createElement('div'); row.className = 'row';
+  const num = document.createElement('div'); num.className = 'num'; num.textContent = n;
+  const cell = document.createElement('div');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'word'; btn.textContent = w.word;
+  btn.dataset.say = w.say || w.word.replace(/\(.*?\)/g, '').trim();
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.innerHTML = [w.ipa ? esc(w.ipa) : '', w.pos ? '<i>(' + esc(w.pos) + ')</i>' : ''].join(' ')
+    + (w.forms ? '<br>' + esc(w.forms) : '');
+  cell.append(btn, meta);
+  const expl = document.createElement('div'); expl.className = 'expl'; expl.textContent = w.explanation;
+  const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = w.example; ex.dataset.say = w.example;
+  row.append(num, cell, expl, ex);
+  list.appendChild(row);
+}
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+// ---- speech ----
+const synth = window.speechSynthesis;
+let voice = null, rate = 0.95;
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices();
+  const gb = vs.filter(v => /^en[-_]GB/i.test(v.lang));
+  const pref = ['Daniel', 'Serena', 'Kate', 'Arthur', 'Martha', 'Google UK English Female', 'Google UK English Male'];
+  voice = pref.map(p => gb.find(v => v.name.includes(p))).find(Boolean)
+       || gb.find(v => v.localService) || gb[0]
+       || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if (!synth) document.getElementById('warn').style.display = 'block';
+else { pickVoice(); synth.onvoiceschanged = pickVoice; }
+
+let current = null;
+function speak(el) {
+  if (!synth) return;
+  synth.cancel();
+  if (current) current.classList.remove('playing');
+  const u = new SpeechSynthesisUtterance(el.dataset.say);
+  if (voice) u.voice = voice;
+  u.lang = voice ? voice.lang : 'en-GB';
+  u.rate = rate;
+  current = el; el.classList.add('playing');
+  u.onend = u.onerror = () => el.classList.remove('playing');
+  synth.speak(u);
+}
+content.addEventListener('click', e => {
+  const t = e.target.closest('.word, .ex');
+  if (t) speak(t);
+});
+
+const bN = document.getElementById('normal'), bS = document.getElementById('slow');
+bN.onclick = () => { rate = 0.95; bN.setAttribute('aria-pressed', 'true'); bS.setAttribute('aria-pressed', 'false'); };
+bS.onclick = () => { rate = 0.6;  bS.setAttribute('aria-pressed', 'true'); bN.setAttribute('aria-pressed', 'false'); };
+</script>
+</body>
+</html>
