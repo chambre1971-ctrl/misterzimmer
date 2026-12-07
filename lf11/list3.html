@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The US political system</title>
+<style>
+  :root { --navy:#1f3a5f; --blue:#1f5fa8; --line:#c9d3df; --stripe:#f2f5f9; --sec:#dde5f0; --muted:#55606e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:#1c2430; background:#fff; }
+  header { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; justify-content:space-between; }
+  header h1 { font-size:1.15rem; margin:0; font-weight:600; }
+  .controls { display:flex; gap:8px; align-items:center; font-size:.9rem; }
+  .controls button { font:inherit; border:1px solid rgba(255,255,255,.5); background:transparent; color:#fff; border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .controls button[aria-pressed="true"] { background:#fff; color:var(--navy); }
+  main { max-width:1000px; margin:0 auto; padding:16px 16px 60px; }
+  .hint { color:var(--muted); font-size:.92rem; margin:4px 0 16px; }
+  h2 { font-size:1rem; color:var(--navy); background:var(--sec); margin:22px 0 0; padding:9px 12px; border-radius:8px 8px 0 0; }
+  .list { border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; overflow:hidden; }
+  .row { display:grid; grid-template-columns:42px minmax(170px,1.1fr) 1.4fr 1.4fr; gap:0 14px; padding:12px 12px; border-top:1px solid var(--line); align-items:start; }
+  .row:first-child { border-top:none; }
+  .row:nth-child(even) { background:var(--stripe); }
+  .num { color:var(--muted); text-align:right; padding-top:3px; font-variant-numeric:tabular-nums; }
+  .word { all:unset; cursor:pointer; color:var(--blue); font-weight:700; font-size:1.05rem; line-height:1.3; border-radius:6px; padding:2px 4px; margin:-2px -4px; -webkit-tap-highlight-color:transparent; }
+  .word::after { content:" \25B6"; font-size:.75em; }
+  .word:focus-visible { outline:2px solid var(--blue); }
+  .word.playing { background:#dbe8f8; }
+  .meta { color:var(--muted); font-size:.85rem; margin-top:3px; }
+  .meta i { font-style:italic; }
+  .expl { line-height:1.4; }
+  .ex { font-style:italic; line-height:1.4; cursor:pointer; }
+  .ex:hover { color:var(--blue); }
+  .ex.playing { color:var(--blue); }
+  .top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .home { display:inline-block; color:var(--navy); background:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:6px 14px; border-radius:999px; }
+  .home-bottom { text-align:center; margin-top:28px; }
+  .home-bottom .home { background:var(--navy); color:#fff; padding:10px 22px; font-size:1rem; }
+  .warn { display:none; background:#fff4d6; border:1px solid #e8c766; padding:10px 12px; border-radius:8px; margin-bottom:14px; }
+  @media (max-width:700px) {
+    .row { grid-template-columns:34px 1fr; }
+    .expl, .ex { grid-column:2; margin-top:6px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><a class="home" href="../">&#8962; Home</a><h1>The US political system</h1></div>
+  <div class="controls">
+    <span>Speed:</span>
+    <button type="button" id="normal" aria-pressed="true">Normal</button>
+    <button type="button" id="slow" aria-pressed="false">Slow</button>
+  </div>
+</header>
+<main>
+  <div class="warn" id="warn">Your browser can't read words aloud. Please try Safari or Chrome.</div>
+  <p class="hint">Tap a blue word to hear it. Tap an example sentence to hear the whole sentence.</p>
+  <div id="content"></div>
+  <div class="home-bottom"><a class="home" href="../">&#8962; Home</a></div>
+</main>
+<script>
+const DATA = {"words": [{"section": "Vocabulary"}, {"word": "allegiance", "ipa": "/əˈliːdʒəns/", "pos": "n", "explanation": "loyal support or commitment to a person, country, or cause", "example": "American schoolchildren recite the Pledge of Allegiance every morning."}, {"word": "ambiguous", "ipa": "/æmˈbɪɡjuəs/", "pos": "adj", "explanation": "having more than one possible meaning; unclear", "example": "The wording of the Second Amendment is ambiguous."}, {"word": "segregation", "ipa": "/ˌseɡrɪˈɡeɪʃn/", "pos": "n", "explanation": "the separation of groups of people, often by race or ethnicity", "example": "In 1954, the Supreme Court ruled that segregation in public schools was unconstitutional."}, {"word": "legislative", "ipa": "/ˈledʒɪslətɪv/", "pos": "adj", "explanation": "relating to the making of laws", "example": "Congress is the legislative branch of government."}, {"word": "judicial", "ipa": "/dʒuˈdɪʃl/", "pos": "adj", "explanation": "relating to courts and the legal system", "example": "The Supreme Court heads the judicial branch."}, {"word": "executive", "ipa": "/ɪɡˈzekjətɪv/", "pos": "adj", "explanation": "relating to carrying out and enforcing laws", "example": "The president leads the executive branch."}, {"word": "checks and balances", "ipa": "/ˌtʃeks ən ˈbælənsɪz/", "pos": "n", "explanation": "a system that prevents one branch of government from becoming too powerful", "example": "The system of checks and balances limits the power of the president."}, {"word": "ICE", "ipa": "/aɪs/", "pos": "n", "explanation": "U.S. Immigration and Customs Enforcement", "example": "ICE is responsible for deporting people who live in the country illegally."}, {"word": "customs", "ipa": "/ˈkʌstəmz/", "pos": "n", "explanation": "the government service that regulates goods entering or leaving a country", "example": "Travellers have to go through customs when they land in New York."}, {"word": "to enfranchise", "ipa": "/ɪnˈfræntʃaɪz/", "pos": "v", "explanation": "to give someone the right to vote", "example": "The Voting Rights Act of 1965 helped to enfranchise millions of Black Americans."}, {"word": "to appoint", "ipa": "/əˈpɔɪnt/", "pos": "v", "explanation": "to officially choose someone for a position", "example": "The president appoints the judges of the Supreme Court."}, {"word": "head of government", "ipa": "/ˌhed əv ˈɡʌvənmənt/", "pos": "n", "explanation": "the person who leads a government and directs its work", "example": "In the USA, the president is both head of state and head of government."}, {"word": "to ratify", "ipa": "/ˈrætɪfaɪ/", "pos": "v", "explanation": "to formally approve an agreement or law", "example": "The Constitution was ratified in 1788."}, {"word": "autonomy", "ipa": "/ɔːˈtɒnəmi/", "pos": "n", "explanation": "the right or ability to govern oneself and make independent decisions", "example": "The states enjoy considerable autonomy in areas such as education."}, {"word": "autonomous", "ipa": "/ɔːˈtɒnəməs/", "pos": "adj", "explanation": "able to govern itself or act independently", "example": "Native American tribes have autonomous governments on their reservations."}, {"word": "decade", "ipa": "/ˈdekeɪd/", "pos": "n", "explanation": "a period of ten years", "example": "The country's population has grown in every decade since 1790."}, {"word": "headquarters", "ipa": "/ˌhedˈkwɔːtəz/", "pos": "n", "explanation": "the main office or center of an organization", "example": "The FBI has its headquarters in Washington."}, {"word": "D.C.", "ipa": "/ˌdiː ˈsiː/", "pos": "n", "explanation": "abbreviation for the District of Columbia", "example": "Washington, D.C., is not part of any state.", "say": "D C"}, {"word": "primary", "ipa": "/ˈpraɪməri/", "pos": "n", "explanation": "an election in which parties choose their candidates", "example": "New Hampshire traditionally holds the first primary of the election year."}, {"word": "candidate", "ipa": "/ˈkændɪdət/", "pos": "n", "explanation": "a person seeking election to a political office", "example": "Each party chooses one candidate for the presidential election."}, {"word": "to pledge", "ipa": "/pledʒ/", "pos": "v", "explanation": "to make a serious promise", "example": "The candidate pledged to lower taxes for the middle class."}, {"word": "susceptible", "ipa": "/səˈseptəbl/", "pos": "adj", "explanation": "likely to be affected by something", "example": "Young voters may be susceptible to fake news on social media."}, {"word": "rural", "ipa": "/ˈrʊərəl/", "pos": "adj", "explanation": "relating to the countryside rather than cities", "example": "In many rural areas, the nearest hospital is hours away."}, {"word": "urban", "ipa": "/ˈɜːbən/", "pos": "adj", "explanation": "relating to a city or town", "example": "Most Americans now live in urban areas."}, {"word": "unit", "ipa": "/ˈjuːnɪt/", "pos": "n", "explanation": "a single part of a larger whole", "example": "Each state is a political unit with its own constitution."}, {"word": "federal", "ipa": "/ˈfedərəl/", "pos": "adj", "explanation": "relating to a national government", "example": "The federal government is responsible for defence and foreign policy."}, {"word": "senator", "ipa": "/ˈsenətə/", "pos": "n", "explanation": "a member of a senate", "example": "Each state elects two senators."}, {"word": "governor", "ipa": "/ˈɡʌvənə/", "pos": "n", "explanation": "the elected leader of a state", "example": "The governor of California has a lot of political influence."}, {"word": "electoral college", "ipa": "/ɪˌlektərəl ˈkɒlɪdʒ/", "pos": "n", "explanation": "the body that formally elects the U.S. president", "example": "A candidate needs 270 votes in the Electoral College to win."}, {"word": "Supreme Court", "ipa": "/suːˌpriːm ˈkɔːt/", "pos": "n", "explanation": "the highest court in a country", "example": "The Supreme Court has nine judges."}, {"word": "head of state", "ipa": "/ˌhed əv ˈsteɪt/", "pos": "n", "explanation": "the official representative leader of a country", "example": "In the UK, the King is the head of state."}, {"word": "cabinet", "ipa": "/ˈkæbɪnət/", "pos": "n", "explanation": "a group of senior government advisers who help a leader make decisions", "example": "The president meets regularly with the cabinet."}, {"word": "government", "ipa": "/ˈɡʌvənmənt/", "pos": "n", "explanation": "the system or group of people that governs a country", "example": "The government shut down because Congress could not agree on a budget."}, {"word": "to pass a law", "ipa": "/ˌpɑːs ə ˈlɔː/", "pos": "phr", "explanation": "to officially approve a law", "example": "Congress needs a majority in both houses to pass a law."}, {"word": "veto", "ipa": "/ˈviːtəʊ/", "pos": "n", "explanation": "the power to reject a proposed law", "example": "The president used his veto to stop the bill."}, {"word": "to approve of", "ipa": "/əˈpruːv əv/", "pos": "phr v", "explanation": "to think something is good or acceptable", "example": "Many voters do not approve of the way Congress works."}, {"word": "tax", "ipa": "/tæks/", "pos": "n", "explanation": "money paid to the government", "example": "Americans pay both federal and state income tax."}, {"word": "tariff", "ipa": "/ˈtærɪf/", "pos": "n", "explanation": "a tax on imported goods", "example": "New tariffs on imported steel made cars more expensive."}, {"word": "unconstitutional", "ipa": "/ˌʌnkɒnstɪˈtjuːʃənl/", "pos": "adj", "explanation": "not allowed by a constitution", "example": "The court declared the law unconstitutional."}, {"word": "caucus", "ipa": "/ˈkɔːkəs/", "pos": "n", "explanation": "a meeting of members of a political party to discuss and choose candidates or policies", "example": "Iowa traditionally holds the first caucus of the election year."}, {"word": "midterm elections", "ipa": "/ˌmɪdtɜːm ɪˈlekʃnz/", "pos": "n", "explanation": "elections held in the middle of a president's term", "example": "In the midterm elections, voters elect all members of the House of Representatives."}]};
+
+const content = document.getElementById('content');
+let list = null, n = 0;
+for (const w of DATA.words) {
+  if (w.section) {
+    const h = document.createElement('h2'); h.textContent = w.section; content.appendChild(h);
+    list = document.createElement('div'); list.className = 'list'; content.appendChild(list);
+    continue;
+  }
+  n++;
+  const row = document.createElement('div'); row.className = 'row';
+  const num = document.createElement('div'); num.className = 'num'; num.textContent = n;
+  const cell = document.createElement('div');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'word'; btn.textContent = w.word;
+  btn.dataset.say = w.say || w.word.replace(/\(.*?\)/g, '').trim();
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.innerHTML = [w.ipa ? esc(w.ipa) : '', w.pos ? '<i>(' + esc(w.pos) + ')</i>' : ''].join(' ')
+    + (w.forms ? '<br>' + esc(w.forms) : '');
+  cell.append(btn, meta);
+  const expl = document.createElement('div'); expl.className = 'expl'; expl.textContent = w.explanation;
+  const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = w.example; ex.dataset.say = w.example;
+  row.append(num, cell, expl, ex);
+  list.appendChild(row);
+}
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+// ---- speech ----
+const synth = window.speechSynthesis;
+let voice = null, rate = 0.95;
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices();
+  const gb = vs.filter(v => /^en[-_]GB/i.test(v.lang));
+  const pref = ['Daniel', 'Serena', 'Kate', 'Arthur', 'Martha', 'Google UK English Female', 'Google UK English Male'];
+  voice = pref.map(p => gb.find(v => v.name.includes(p))).find(Boolean)
+       || gb.find(v => v.localService) || gb[0]
+       || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if (!synth) document.getElementById('warn').style.display = 'block';
+else { pickVoice(); synth.onvoiceschanged = pickVoice; }
+
+let current = null;
+function speak(el) {
+  if (!synth) return;
+  synth.cancel();
+  if (current) current.classList.remove('playing');
+  const u = new SpeechSynthesisUtterance(el.dataset.say);
+  if (voice) u.voice = voice;
+  u.lang = voice ? voice.lang : 'en-GB';
+  u.rate = rate;
+  current = el; el.classList.add('playing');
+  u.onend = u.onerror = () => el.classList.remove('playing');
+  synth.speak(u);
+}
+content.addEventListener('click', e => {
+  const t = e.target.closest('.word, .ex');
+  if (t) speak(t);
+});
+
+const bN = document.getElementById('normal'), bS = document.getElementById('slow');
+bN.onclick = () => { rate = 0.95; bN.setAttribute('aria-pressed', 'true'); bS.setAttribute('aria-pressed', 'false'); };
+bS.onclick = () => { rate = 0.6;  bS.setAttribute('aria-pressed', 'true'); bN.setAttribute('aria-pressed', 'false'); };
+</script>
+</body>
+</html>

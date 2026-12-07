@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity and Britishness</title>
+<style>
+  :root { --navy:#1f3a5f; --blue:#1f5fa8; --line:#c9d3df; --stripe:#f2f5f9; --sec:#dde5f0; --muted:#55606e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:#1c2430; background:#fff; }
+  header { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; justify-content:space-between; }
+  header h1 { font-size:1.15rem; margin:0; font-weight:600; }
+  .controls { display:flex; gap:8px; align-items:center; font-size:.9rem; }
+  .controls button { font:inherit; border:1px solid rgba(255,255,255,.5); background:transparent; color:#fff; border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .controls button[aria-pressed="true"] { background:#fff; color:var(--navy); }
+  main { max-width:1000px; margin:0 auto; padding:16px 16px 60px; }
+  .hint { color:var(--muted); font-size:.92rem; margin:4px 0 16px; }
+  h2 { font-size:1rem; color:var(--navy); background:var(--sec); margin:22px 0 0; padding:9px 12px; border-radius:8px 8px 0 0; }
+  .list { border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; overflow:hidden; }
+  .row { display:grid; grid-template-columns:42px minmax(170px,1.1fr) 1.4fr 1.4fr; gap:0 14px; padding:12px 12px; border-top:1px solid var(--line); align-items:start; }
+  .row:first-child { border-top:none; }
+  .row:nth-child(even) { background:var(--stripe); }
+  .num { color:var(--muted); text-align:right; padding-top:3px; font-variant-numeric:tabular-nums; }
+  .word { all:unset; cursor:pointer; color:var(--blue); font-weight:700; font-size:1.05rem; line-height:1.3; border-radius:6px; padding:2px 4px; margin:-2px -4px; -webkit-tap-highlight-color:transparent; }
+  .word::after { content:" \25B6"; font-size:.75em; }
+  .word:focus-visible { outline:2px solid var(--blue); }
+  .word.playing { background:#dbe8f8; }
+  .meta { color:var(--muted); font-size:.85rem; margin-top:3px; }
+  .meta i { font-style:italic; }
+  .expl { line-height:1.4; }
+  .ex { font-style:italic; line-height:1.4; cursor:pointer; }
+  .ex:hover { color:var(--blue); }
+  .ex.playing { color:var(--blue); }
+  .top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .home { display:inline-block; color:var(--navy); background:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:6px 14px; border-radius:999px; }
+  .home-bottom { text-align:center; margin-top:28px; }
+  .home-bottom .home { background:var(--navy); color:#fff; padding:10px 22px; font-size:1rem; }
+  .warn { display:none; background:#fff4d6; border:1px solid #e8c766; padding:10px 12px; border-radius:8px; margin-bottom:14px; }
+  @media (max-width:700px) {
+    .row { grid-template-columns:34px 1fr; }
+    .expl, .ex { grid-column:2; margin-top:6px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><a class="home" href="../">&#8962; Home</a><h1>Identity and Britishness</h1></div>
+  <div class="controls">
+    <span>Speed:</span>
+    <button type="button" id="normal" aria-pressed="true">Normal</button>
+    <button type="button" id="slow" aria-pressed="false">Slow</button>
+  </div>
+</header>
+<main>
+  <div class="warn" id="warn">Your browser can't read words aloud. Please try Safari or Chrome.</div>
+  <p class="hint">Tap a blue word to hear it. Tap an example sentence to hear the whole sentence.</p>
+  <div id="content"></div>
+  <div class="home-bottom"><a class="home" href="../">&#8962; Home</a></div>
+</main>
+<script>
+const DATA = {"words": [{"section": "Vocabulary"}, {"word": "identity", "ipa": "/aɪˈdentəti/", "pos": "n", "explanation": "the characteristics, beliefs and background that make a person or group who they are", "example": "For many young people in Britain, identity is shaped by both their family's origins and the place they grew up."}, {"word": "sense of belonging", "ipa": "/ˌsens əv bɪˈlɒŋɪŋ/", "pos": "phr", "explanation": "the feeling of being accepted as a natural part of a group or place", "example": "Joining the local football club gave her a strong sense of belonging in her new town."}, {"word": "to identify with", "ipa": "/sth /", "pos": "v", "explanation": "to feel that you share the qualities, values or experiences of a person or group", "example": "Many Scots identify with Scotland far more than with the UK as a whole."}, {"word": "heritage", "ipa": "/ˈherɪtɪdʒ/", "pos": "n", "explanation": "the traditions, culture and history passed on from earlier generations", "example": "Castles, cathedrals and folk songs are all part of Britain's cultural heritage."}, {"word": "ancestry", "ipa": "/ˈænsestri/", "pos": "n", "explanation": "the family members who lived long before you, and the places they came from", "example": "He discovered through a DNA test that he has Irish and Jamaican ancestry."}, {"word": "ethnicity", "ipa": "/eθˈnɪsəti/", "pos": "n", "explanation": "the fact of belonging to a group with a shared culture, origin or language", "example": "The census asks people to state their ethnicity as well as their religion."}, {"word": "dual nationality", "ipa": "/ˌdjuːəl ˌnæʃəˈnæləti/", "pos": "phr", "explanation": "the legal status of being a citizen of two countries at the same time", "example": "Thanks to her dual nationality, she holds both a British and a Nigerian passport."}, {"word": "hyphenated identity", "ipa": "/ˌhaɪfəneɪtɪd aɪˈdentəti/", "pos": "phr", "explanation": "a sense of self that combines two backgrounds, as in 'British-Asian'", "example": "Writers like Zadie Smith explore the tensions of a hyphenated identity."}, {"word": "to be torn between", "ipa": "/biː ˈtɔːn bɪˌtwiːn/", "pos": "phr", "explanation": "to be unable to choose between two loyalties, places or options", "example": "The narrator is torn between his parents' traditions and the life of his London friends."}, {"word": "to fit in", "ipa": "/ˌfɪt ˈɪn/", "pos": "phr v", "explanation": "to be accepted by a group because you are similar to its members", "example": "After moving from Manchester to a small Cornish village, she struggled to fit in."}, {"word": "multicultural", "ipa": "/ˌmʌltiˈkʌltʃərəl/", "pos": "adj", "explanation": "made up of people from many different cultural backgrounds", "example": "Leicester is often described as one of the most multicultural cities in Europe."}, {"word": "diversity", "ipa": "/daɪˈvɜːsəti/", "pos": "n", "explanation": "the presence of people of many different origins, beliefs and lifestyles", "example": "The opening ceremony of the 2012 Olympics celebrated the diversity of modern Britain."}, {"word": "immigrant", "ipa": "/ˈɪmɪɡrənt/", "pos": "n", "explanation": "a person who has come to live permanently in a foreign country", "example": "Her grandfather arrived in Bradford as an immigrant from Pakistan in the 1960s."}, {"word": "Windrush generation", "ipa": "/ˈwɪndrʌʃ ˌdʒenəreɪʃn/", "pos": "phr", "explanation": "people who came from Caribbean countries to the UK between 1948 and 1971 at Britain's invitation; named after the HMT Empire Windrush, the ship that brought the first group to Britain in 1948", "example": "Members of the Windrush generation helped rebuild Britain after the Second World War."}, {"word": "to assimilate", "ipa": "/əˈsɪmɪleɪt/", "pos": "v", "explanation": "to become part of a society by adopting its customs and giving up your own", "example": "Some critics argue that newcomers are expected to assimilate rather than keep their own culture."}, {"word": "integration", "ipa": "/ˌɪntɪˈɡreɪʃn/", "pos": "n", "explanation": "the process of becoming an accepted part of a society while keeping your own culture", "example": "Language classes are seen as a key step towards successful integration."}, {"word": "to marginalise", "ipa": "/ˈmɑːdʒɪnəlaɪz/", "pos": "v", "explanation": "to treat a group as unimportant and push it to the edge of society", "example": "Working-class communities in the north often feel marginalised by politicians in London."}, {"word": "inclusive", "ipa": "/ɪnˈkluːsɪv/", "pos": "adj", "explanation": "deliberately welcoming everyone, whatever their background", "example": "The new citizenship ceremony aims to present a more inclusive idea of what it means to be British."}, {"word": "tolerance", "ipa": "/ˈtɒlərəns/", "pos": "n", "explanation": "willingness to accept opinions or ways of life that are different from your own", "example": "Tolerance is listed as one of the 'fundamental British values' taught in schools."}, {"word": "stereotype", "ipa": "/ˈsteriətaɪp/", "pos": "n", "explanation": "a fixed, oversimplified idea of what a type of person is like", "example": "The stereotype of the tea-drinking, umbrella-carrying Englishman is still common abroad."}, {"word": "cliché", "ipa": "/ˈkliːʃeɪ/", "pos": "n", "explanation": "an idea or phrase used so often that it has lost its meaning or originality", "example": "Talking about the weather is a cliché, but many Brits really do it all the time."}, {"word": "stiff upper lip", "ipa": "/ˌstɪf ˌʌpə ˈlɪp/", "pos": "phr", "explanation": "the habit of hiding your emotions and staying calm in difficult situations", "example": "Keeping a stiff upper lip was once seen as a typically British virtue."}, {"word": "understatement", "ipa": "/ˈʌndəsteɪtmənt/", "pos": "n", "explanation": "describing something as less important or serious than it really is, often for humour", "example": "Calling a storm that flooded half the town 'a bit of rain' is classic British understatement."}, {"word": "self-deprecating", "ipa": "/ˌself ˈdeprəkeɪtɪŋ/", "pos": "adj", "explanation": "making fun of yourself or playing down your own abilities", "example": "British comedians are known for their self-deprecating humour."}, {"word": "class system", "ipa": "/ˈklɑːs ˌsɪstəm/", "pos": "n", "explanation": "the division of society into groups according to wealth, education and social status", "example": "Accents in Britain still reveal a lot about a person's place in the class system."}, {"word": "patriotism", "ipa": "/ˈpætriətɪzəm/", "pos": "n", "explanation": "love of and loyalty to your country", "example": "Waving flags at the Last Night of the Proms is an annual display of patriotism."}, {"word": "nationalism", "ipa": "/ˈnæʃnəlɪzəm/", "pos": "n", "explanation": "the belief that your nation is superior or should be independent; often used critically", "example": "Supporters of independence insist that Scottish nationalism is civic, not ethnic."}, {"word": "allegiance", "ipa": "/əˈliːdʒəns/", "pos": "n", "explanation": "loyalty and support for a country, ruler or cause (formal)", "example": "New citizens swear allegiance to the King during their citizenship ceremony."}, {"word": "monarchy", "ipa": "/ˈmɒnəki/", "pos": "n", "explanation": "a system in which a king or queen is the head of state", "example": "Polls show that younger Britons are less attached to the monarchy than older generations."}, {"word": "sovereignty", "ipa": "/ˈsɒvrənti/", "pos": "n", "explanation": "the power of a country to govern itself without outside control", "example": "'Taking back control' of national sovereignty was a key argument of the Leave campaign."}, {"word": "devolution", "ipa": "/ˌdiːvəˈluːʃn/", "pos": "n", "explanation": "the transfer of political power from central government to regional governments", "example": "Since devolution in 1999, Scotland and Wales have had their own parliaments."}, {"word": "Euroscepticism", "ipa": "/ˈjʊərəʊˌskeptɪsɪzəm/", "pos": "n", "explanation": "doubt or opposition towards the European Union and closer ties with it", "example": "Euroscepticism had been growing in the UK for decades before the 2016 referendum."}, {"word": "empire", "ipa": "/ˈempaɪə/", "pos": "n", "explanation": "a group of countries ruled by a single powerful state", "example": "At its height, the British Empire covered about a quarter of the world's land."}, {"word": "colonial legacy", "ipa": "/kəˌləʊniəl ˈleɡəsi/", "pos": "phr", "explanation": "the lasting effects of a country's past rule over other lands and peoples", "example": "Debates about statues in Bristol forced Britain to confront its colonial legacy."}, {"word": "insular", "ipa": "/ˈɪnsjələ/", "pos": "adj", "explanation": "interested only in your own country or group and not open to outside ideas", "example": "Critics claim that an island nation can easily become insular in its outlook."}]};
+
+const content = document.getElementById('content');
+let list = null, n = 0;
+for (const w of DATA.words) {
+  if (w.section) {
+    const h = document.createElement('h2'); h.textContent = w.section; content.appendChild(h);
+    list = document.createElement('div'); list.className = 'list'; content.appendChild(list);
+    continue;
+  }
+  n++;
+  const row = document.createElement('div'); row.className = 'row';
+  const num = document.createElement('div'); num.className = 'num'; num.textContent = n;
+  const cell = document.createElement('div');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'word'; btn.textContent = w.word;
+  btn.dataset.say = w.say || w.word.replace(/\(.*?\)/g, '').trim();
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.innerHTML = [w.ipa ? esc(w.ipa) : '', w.pos ? '<i>(' + esc(w.pos) + ')</i>' : ''].join(' ')
+    + (w.forms ? '<br>' + esc(w.forms) : '');
+  cell.append(btn, meta);
+  const expl = document.createElement('div'); expl.className = 'expl'; expl.textContent = w.explanation;
+  const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = w.example; ex.dataset.say = w.example;
+  row.append(num, cell, expl, ex);
+  list.appendChild(row);
+}
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+// ---- speech ----
+const synth = window.speechSynthesis;
+let voice = null, rate = 0.95;
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices();
+  const gb = vs.filter(v => /^en[-_]GB/i.test(v.lang));
+  const pref = ['Daniel', 'Serena', 'Kate', 'Arthur', 'Martha', 'Google UK English Female', 'Google UK English Male'];
+  voice = pref.map(p => gb.find(v => v.name.includes(p))).find(Boolean)
+       || gb.find(v => v.localService) || gb[0]
+       || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if (!synth) document.getElementById('warn').style.display = 'block';
+else { pickVoice(); synth.onvoiceschanged = pickVoice; }
+
+let current = null;
+function speak(el) {
+  if (!synth) return;
+  synth.cancel();
+  if (current) current.classList.remove('playing');
+  const u = new SpeechSynthesisUtterance(el.dataset.say);
+  if (voice) u.voice = voice;
+  u.lang = voice ? voice.lang : 'en-GB';
+  u.rate = rate;
+  current = el; el.classList.add('playing');
+  u.onend = u.onerror = () => el.classList.remove('playing');
+  synth.speak(u);
+}
+content.addEventListener('click', e => {
+  const t = e.target.closest('.word, .ex');
+  if (t) speak(t);
+});
+
+const bN = document.getElementById('normal'), bS = document.getElementById('slow');
+bN.onclick = () => { rate = 0.95; bN.setAttribute('aria-pressed', 'true'); bS.setAttribute('aria-pressed', 'false'); };
+bS.onclick = () => { rate = 0.6;  bS.setAttribute('aria-pressed', 'true'); bN.setAttribute('aria-pressed', 'false'); };
+</script>
+</body>
+</html>

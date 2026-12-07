@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocabulary List No. 2</title>
+<style>
+  :root { --navy:#1f3a5f; --blue:#1f5fa8; --line:#c9d3df; --stripe:#f2f5f9; --sec:#dde5f0; --muted:#55606e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:#1c2430; background:#fff; }
+  header { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; justify-content:space-between; }
+  header h1 { font-size:1.15rem; margin:0; font-weight:600; }
+  .controls { display:flex; gap:8px; align-items:center; font-size:.9rem; }
+  .controls button { font:inherit; border:1px solid rgba(255,255,255,.5); background:transparent; color:#fff; border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .controls button[aria-pressed="true"] { background:#fff; color:var(--navy); }
+  main { max-width:1000px; margin:0 auto; padding:16px 16px 60px; }
+  .hint { color:var(--muted); font-size:.92rem; margin:4px 0 16px; }
+  h2 { font-size:1rem; color:var(--navy); background:var(--sec); margin:22px 0 0; padding:9px 12px; border-radius:8px 8px 0 0; }
+  .list { border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; overflow:hidden; }
+  .row { display:grid; grid-template-columns:42px minmax(170px,1.1fr) 1.4fr 1.4fr; gap:0 14px; padding:12px 12px; border-top:1px solid var(--line); align-items:start; }
+  .row:first-child { border-top:none; }
+  .row:nth-child(even) { background:var(--stripe); }
+  .num { color:var(--muted); text-align:right; padding-top:3px; font-variant-numeric:tabular-nums; }
+  .word { all:unset; cursor:pointer; color:var(--blue); font-weight:700; font-size:1.05rem; line-height:1.3; border-radius:6px; padding:2px 4px; margin:-2px -4px; -webkit-tap-highlight-color:transparent; }
+  .word::after { content:" \25B6"; font-size:.75em; }
+  .word:focus-visible { outline:2px solid var(--blue); }
+  .word.playing { background:#dbe8f8; }
+  .meta { color:var(--muted); font-size:.85rem; margin-top:3px; }
+  .meta i { font-style:italic; }
+  .expl { line-height:1.4; }
+  .ex { font-style:italic; line-height:1.4; cursor:pointer; }
+  .ex:hover { color:var(--blue); }
+  .ex.playing { color:var(--blue); }
+  .top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .home { display:inline-block; color:var(--navy); background:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:6px 14px; border-radius:999px; }
+  .home-bottom { text-align:center; margin-top:28px; }
+  .home-bottom .home { background:var(--navy); color:#fff; padding:10px 22px; font-size:1rem; }
+  .warn { display:none; background:#fff4d6; border:1px solid #e8c766; padding:10px 12px; border-radius:8px; margin-bottom:14px; }
+  @media (max-width:700px) {
+    .row { grid-template-columns:34px 1fr; }
+    .expl, .ex { grid-column:2; margin-top:6px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><a class="home" href="../">&#8962; Home</a><h1>Vocabulary List No. 2</h1></div>
+  <div class="controls">
+    <span>Speed:</span>
+    <button type="button" id="normal" aria-pressed="true">Normal</button>
+    <button type="button" id="slow" aria-pressed="false">Slow</button>
+  </div>
+</header>
+<main>
+  <div class="warn" id="warn">Your browser can't read words aloud. Please try Safari or Chrome.</div>
+  <p class="hint">Tap a blue word to hear it. Tap an example sentence to hear the whole sentence.</p>
+  <div id="content"></div>
+  <div class="home-bottom"><a class="home" href="../">&#8962; Home</a></div>
+</main>
+<script>
+const DATA = {"words": [{"section": "Vocabulary"}, {"word": "cornerstone", "ipa": "/ˈkɔːnəstəʊn/", "pos": "n", "explanation": "a basic and very important part on which something is built or depends", "example": "Freedom of speech is a cornerstone of American democracy."}, {"word": "amendment", "ipa": "/əˈmendmənt/", "pos": "n", "explanation": "a change or addition made to a law, document, or agreement", "example": "The First Amendment protects freedom of speech and religion."}, {"word": "to guarantee", "ipa": "/ˌɡærənˈtiː/", "pos": "v", "explanation": "to promise that something will happen or be provided", "example": "The Constitution guarantees every citizen a fair trial."}, {"word": "opportunity", "ipa": "/ˌɒpəˈtjuːnəti/", "pos": "n", "explanation": "a chance to do something or achieve something", "example": "For many families, education is the key to opportunity."}, {"word": "regardless", "ipa": "/rɪˈɡɑːdləs/", "pos": "adv", "explanation": "without being influenced by a particular situation or condition", "example": "Everyone should have equal rights, regardless of their background."}, {"word": "creed", "ipa": "/kriːd/", "pos": "n", "explanation": "a set of beliefs, principles, or opinions that guide a person or group", "example": "Discrimination on the basis of race or creed is illegal."}, {"word": "to grant", "ipa": "/ɡrɑːnt/", "pos": "v", "explanation": "to officially give, allow, or permit something", "example": "The 19th Amendment granted women the right to vote."}, {"word": "abolition", "ipa": "/ˌæbəˈlɪʃn/", "pos": "n", "explanation": "the act of officially ending or stopping a system, law, or practice", "example": "Frederick Douglass fought tirelessly for the abolition of slavery."}, {"word": "to abolish", "ipa": "/əˈbɒlɪʃ/", "pos": "v", "explanation": "to officially end or remove a law, system, or practice", "example": "The 13th Amendment abolished slavery in 1865."}, {"word": "Jim Crow laws", "ipa": "/ˌdʒɪm ˈkrəʊ lɔːz/", "pos": "n", "explanation": "laws in the United States that enforced racial segregation, especially in the southern states", "example": "Under the Jim Crow laws, Black children had to attend separate schools."}, {"word": "descendant", "ipa": "/dɪˈsendənt/", "pos": "n", "explanation": "a person related to someone who lived earlier in the family line", "example": "Many Americans are descendants of European immigrants."}, {"word": "to achieve", "ipa": "/əˈtʃiːv/", "pos": "v", "explanation": "to successfully reach a goal through effort and hard work", "example": "She achieved her dream of starting her own business."}, {"word": "to clash", "ipa": "/klæʃ/", "pos": "v", "explanation": "to disagree strongly or come into conflict with someone or something", "example": "Their views on gun control clash completely."}, {"word": "disproportional", "ipa": "/ˌdɪsprəˈpɔːʃənl/", "pos": "adj", "explanation": "not balanced or not in the correct proportion compared to something else", "example": "Poor neighbourhoods are affected by a disproportional number of police stops."}, {"word": "campaign", "ipa": "/kæmˈpeɪn/", "pos": "n", "explanation": "an organized series of activities intended to achieve a particular goal", "example": "The campaign for civil rights gained national attention in the 1960s."}, {"word": "LGBTQ+", "ipa": "/ˌel dʒiː biː tiː kjuː ˈplʌs/", "pos": "adj", "explanation": "a term that refers to lesbian, gay, bisexual, transgender, queer, and other identities", "example": "Many LGBTQ+ activists celebrated the 2015 Supreme Court ruling on same-sex marriage.", "say": "L G B T Q plus"}, {"word": "undocumented immigrant", "ipa": "/ʌnˌdɒkjumentɪd ˈɪmɪɡrənt/", "pos": "n", "explanation": "a person living in a country without official legal permission or documents", "example": "Millions of undocumented immigrants work in American agriculture."}, {"word": "issue", "ipa": "/ˈɪʃuː/", "pos": "n", "explanation": "an important topic, problem, or matter for discussion", "example": "Health care is a major issue in every election."}, {"word": "polarised", "ipa": "/ˈpəʊləraɪzd/", "pos": "adj", "explanation": "divided into two strongly opposing groups with different opinions", "example": "American society has become deeply polarised."}, {"word": "#MeToo campaign", "ipa": "/ˌmiː ˈtuː kæmˌpeɪn/", "pos": "n", "explanation": "a social movement that raises awareness about harassment and abuse and supports survivors", "example": "The #MeToo campaign encouraged many women to speak out.", "say": "Me Too campaign"}, {"word": "abuse", "ipa": "/əˈbjuːs/", "pos": "n", "explanation": "cruel, harmful, or unfair treatment of a person", "example": "The report revealed years of abuse in the film industry."}, {"word": "to expose", "ipa": "/ɪkˈspəʊz/", "pos": "v", "explanation": "to reveal or make something known that was previously hidden", "example": "Two journalists exposed the scandal in 2017."}, {"word": "available", "ipa": "/əˈveɪləbl/", "pos": "adj", "explanation": "ready to be used, obtained, or accessed", "example": "Good health care is not available to everyone."}, {"word": "to prosper", "ipa": "/ˈprɒspə/", "pos": "v", "explanation": "to be successful, especially by becoming wealthy, healthy, or successful", "example": "Small towns prospered when the railway arrived."}, {"word": "to be rooted (in)", "ipa": "/biː ˈruːtɪd ɪn/", "pos": "phr", "explanation": "to be strongly based on or influenced by something", "example": "The American Dream is rooted in the idea of individual freedom."}, {"word": "to reward", "ipa": "/rɪˈwɔːd/", "pos": "v", "explanation": "to give someone something because of their good actions, effort, or achievements", "example": "Many believe that society should reward hard work."}, {"word": "fame", "ipa": "/feɪm/", "pos": "n", "explanation": "the state of being well known and recognized by many people", "example": "For some young people, fame has become part of the American Dream."}, {"word": "interference", "ipa": "/ˌɪntəˈfɪərəns/", "pos": "n", "explanation": "the act of becoming involved in a situation in a way that is not wanted or helpful", "example": "Many Americans dislike government interference in their private lives."}, {"word": "pursuit of happiness", "ipa": "/pəˌsjuːt əv ˈhæpinəs/", "pos": "n", "explanation": "the effort to achieve a happy and satisfying life", "example": "The Declaration of Independence names life, liberty and the pursuit of happiness as basic rights."}, {"word": "self-reliant", "ipa": "/ˌself rɪˈlaɪənt/", "pos": "adj", "explanation": "able to depend on oneself without needing help from others", "example": "Pioneers had to be self-reliant to survive on the frontier."}]};
+
+const content = document.getElementById('content');
+let list = null, n = 0;
+for (const w of DATA.words) {
+  if (w.section) {
+    const h = document.createElement('h2'); h.textContent = w.section; content.appendChild(h);
+    list = document.createElement('div'); list.className = 'list'; content.appendChild(list);
+    continue;
+  }
+  n++;
+  const row = document.createElement('div'); row.className = 'row';
+  const num = document.createElement('div'); num.className = 'num'; num.textContent = n;
+  const cell = document.createElement('div');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'word'; btn.textContent = w.word;
+  btn.dataset.say = w.say || w.word.replace(/\(.*?\)/g, '').trim();
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.innerHTML = [w.ipa ? esc(w.ipa) : '', w.pos ? '<i>(' + esc(w.pos) + ')</i>' : ''].join(' ')
+    + (w.forms ? '<br>' + esc(w.forms) : '');
+  cell.append(btn, meta);
+  const expl = document.createElement('div'); expl.className = 'expl'; expl.textContent = w.explanation;
+  const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = w.example; ex.dataset.say = w.example;
+  row.append(num, cell, expl, ex);
+  list.appendChild(row);
+}
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+// ---- speech ----
+const synth = window.speechSynthesis;
+let voice = null, rate = 0.95;
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices();
+  const gb = vs.filter(v => /^en[-_]GB/i.test(v.lang));
+  const pref = ['Daniel', 'Serena', 'Kate', 'Arthur', 'Martha', 'Google UK English Female', 'Google UK English Male'];
+  voice = pref.map(p => gb.find(v => v.name.includes(p))).find(Boolean)
+       || gb.find(v => v.localService) || gb[0]
+       || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if (!synth) document.getElementById('warn').style.display = 'block';
+else { pickVoice(); synth.onvoiceschanged = pickVoice; }
+
+let current = null;
+function speak(el) {
+  if (!synth) return;
+  synth.cancel();
+  if (current) current.classList.remove('playing');
+  const u = new SpeechSynthesisUtterance(el.dataset.say);
+  if (voice) u.voice = voice;
+  u.lang = voice ? voice.lang : 'en-GB';
+  u.rate = rate;
+  current = el; el.classList.add('playing');
+  u.onend = u.onerror = () => el.classList.remove('playing');
+  synth.speak(u);
+}
+content.addEventListener('click', e => {
+  const t = e.target.closest('.word, .ex');
+  if (t) speak(t);
+});
+
+const bN = document.getElementById('normal'), bS = document.getElementById('slow');
+bN.onclick = () => { rate = 0.95; bN.setAttribute('aria-pressed', 'true'); bS.setAttribute('aria-pressed', 'false'); };
+bS.onclick = () => { rate = 0.6;  bS.setAttribute('aria-pressed', 'true'); bN.setAttribute('aria-pressed', 'false'); };
+</script>
+</body>
+</html>

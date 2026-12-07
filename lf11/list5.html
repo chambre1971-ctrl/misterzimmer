@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The UK today and in the past</title>
+<style>
+  :root { --navy:#1f3a5f; --blue:#1f5fa8; --line:#c9d3df; --stripe:#f2f5f9; --sec:#dde5f0; --muted:#55606e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:#1c2430; background:#fff; }
+  header { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; justify-content:space-between; }
+  header h1 { font-size:1.15rem; margin:0; font-weight:600; }
+  .controls { display:flex; gap:8px; align-items:center; font-size:.9rem; }
+  .controls button { font:inherit; border:1px solid rgba(255,255,255,.5); background:transparent; color:#fff; border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .controls button[aria-pressed="true"] { background:#fff; color:var(--navy); }
+  main { max-width:1000px; margin:0 auto; padding:16px 16px 60px; }
+  .hint { color:var(--muted); font-size:.92rem; margin:4px 0 16px; }
+  h2 { font-size:1rem; color:var(--navy); background:var(--sec); margin:22px 0 0; padding:9px 12px; border-radius:8px 8px 0 0; }
+  .list { border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; overflow:hidden; }
+  .row { display:grid; grid-template-columns:42px minmax(170px,1.1fr) 1.4fr 1.4fr; gap:0 14px; padding:12px 12px; border-top:1px solid var(--line); align-items:start; }
+  .row:first-child { border-top:none; }
+  .row:nth-child(even) { background:var(--stripe); }
+  .num { color:var(--muted); text-align:right; padding-top:3px; font-variant-numeric:tabular-nums; }
+  .word { all:unset; cursor:pointer; color:var(--blue); font-weight:700; font-size:1.05rem; line-height:1.3; border-radius:6px; padding:2px 4px; margin:-2px -4px; -webkit-tap-highlight-color:transparent; }
+  .word::after { content:" \25B6"; font-size:.75em; }
+  .word:focus-visible { outline:2px solid var(--blue); }
+  .word.playing { background:#dbe8f8; }
+  .meta { color:var(--muted); font-size:.85rem; margin-top:3px; }
+  .meta i { font-style:italic; }
+  .expl { line-height:1.4; }
+  .ex { font-style:italic; line-height:1.4; cursor:pointer; }
+  .ex:hover { color:var(--blue); }
+  .ex.playing { color:var(--blue); }
+  .top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .home { display:inline-block; color:var(--navy); background:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:6px 14px; border-radius:999px; }
+  .home-bottom { text-align:center; margin-top:28px; }
+  .home-bottom .home { background:var(--navy); color:#fff; padding:10px 22px; font-size:1rem; }
+  .warn { display:none; background:#fff4d6; border:1px solid #e8c766; padding:10px 12px; border-radius:8px; margin-bottom:14px; }
+  @media (max-width:700px) {
+    .row { grid-template-columns:34px 1fr; }
+    .expl, .ex { grid-column:2; margin-top:6px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><a class="home" href="../">&#8962; Home</a><h1>The UK today and in the past</h1></div>
+  <div class="controls">
+    <span>Speed:</span>
+    <button type="button" id="normal" aria-pressed="true">Normal</button>
+    <button type="button" id="slow" aria-pressed="false">Slow</button>
+  </div>
+</header>
+<main>
+  <div class="warn" id="warn">Your browser can't read words aloud. Please try Safari or Chrome.</div>
+  <p class="hint">Tap a blue word to hear it. Tap an example sentence to hear the whole sentence.</p>
+  <div id="content"></div>
+  <div class="home-bottom"><a class="home" href="../">&#8962; Home</a></div>
+</main>
+<script>
+const DATA = {"words": [{"section": "Vocabulary"}, {"word": "to dominate", "ipa": "/ˈdɒmɪneɪt/", "pos": "v", "explanation": "to have power and control over other people or countries", "example": "Over several centuries, England came to dominate its smaller neighbours."}, {"word": "to annex", "ipa": "/əˈneks/", "pos": "v", "explanation": "to take control of a territory and make it part of your own country, often by force", "example": "By 1542, Wales had been fully annexed by England."}, {"word": "unrest", "ipa": "/ʌnˈrest/", "pos": "n", "explanation": "a situation in which people are angry and protest, sometimes violently", "example": "English rule caused repeated unrest in Ireland."}, {"word": "home rule", "ipa": "/ˌhəʊm ˈruːl/", "pos": "n", "explanation": "the right of a region to govern its own internal affairs", "example": "Irish nationalists campaigned for home rule throughout the 19th century."}, {"word": "autonomy", "ipa": "/ɔːˈtɒnəmi/", "pos": "n", "explanation": "the freedom of a region or group to make its own decisions", "example": "The Scottish Parliament wants more autonomy over taxes and immigration."}, {"word": "referendum", "ipa": "/ˌrefəˈrendəm/", "pos": "n", "explanation": "a vote in which all citizens decide directly on one important political question", "example": "In the 2014 referendum, 55% of Scots voted to stay in the UK."}, {"word": "to fuel", "ipa": "/ˈfjuːəl/", "pos": "v", "explanation": "to make a feeling, debate or situation stronger or more intense", "example": "Brexit has fuelled demands for a second vote on Scottish independence."}, {"word": "North-South divide", "ipa": "/ˌnɔːθ ˈsaʊθ dɪˌvaɪd/", "pos": "n", "explanation": "the economic and cultural differences between the north and the south of England", "example": "House prices are a clear sign of the North-South divide."}, {"word": "class-ridden", "ipa": "/ˈklɑːs ˌrɪdn/", "pos": "adj", "explanation": "strongly affected by divisions between social groups (critical)", "example": "Foreign observers have often described Britain as a class-ridden society."}, {"word": "the less privileged", "ipa": "/ðə ˌles ˈprɪvəlɪdʒd/", "pos": "phr", "explanation": "people who have less money, education and opportunity than others", "example": "Victorian charities tried to help the less privileged in the industrial cities."}, {"word": "heartland", "ipa": "/ˈhɑːtlænd/", "pos": "n", "explanation": "the central area where an activity or group is strongest", "example": "The North was the heartland of the Industrial Revolution."}, {"word": "notorious", "ipa": "/nəʊˈtɔːriəs/", "pos": "adj", "explanation": "well known for something bad", "example": "The Victorian slums were notorious for crime and disease."}, {"word": "welfare state", "ipa": "/ˌwelfeə ˈsteɪt/", "pos": "n", "explanation": "a system in which the government pays for health care, pensions and support for the poor", "example": "The NHS was created in 1948 as a central part of the welfare state."}, {"word": "from the cradle to", "ipa": "/frəm ðə ˌkreɪdl tə ðə ˈɡreɪv/", "pos": "phr", "explanation": "during a person's whole life, from birth to death", "example": "The new system promised security from the cradle to the grave."}, {"word": "self-reliance", "ipa": "/ˌself rɪˈlaɪəns/", "pos": "n", "explanation": "the ability to look after yourself without help from others or the state", "example": "Conservative governments cut benefits to encourage self-reliance."}, {"word": "settler", "ipa": "/ˈsetlə/", "pos": "n", "explanation": "a person who goes to live in a new country or region and makes a home there", "example": "British settlers arrived in North America in the early 17th century."}, {"word": "colony", "ipa": "/ˈkɒləni/", "pos": "n", "explanation": "a country or area ruled by another, more powerful country", "example": "India was the largest and richest British colony."}, {"word": "exploitation", "ipa": "/ˌeksplɔɪˈteɪʃn/", "pos": "n", "explanation": "the unfair use of people or resources for your own profit", "example": "The exploitation of enslaved people made many British merchants rich."}, {"word": "to clash with", "ipa": "/ˈklæʃ wɪð/", "pos": "v", "explanation": "to fight or argue with a person or group", "example": "British troops often clashed with local rulers in India."}, {"word": "acquisition", "ipa": "/ˌækwɪˈzɪʃn/", "pos": "n", "explanation": "the act of gaining something, e.g. land, power or property (formal)", "example": "The acquisition of new territories in Africa made Britain the most powerful nation on earth."}, {"word": "the Commonwealth", "ipa": "/ðə ˈkɒmənwelθ/", "pos": "n", "explanation": "an association of 54 independent states, most of them former British territories", "example": "Athletes from all over the Commonwealth compete in the Commonwealth Games."}, {"word": "labour shortage", "ipa": "/ˈleɪbə ˌʃɔːtɪdʒ/", "pos": "n", "explanation": "a situation in which there are not enough workers for the jobs available", "example": "After WWII, Britain invited workers from the Caribbean to overcome a labour shortage."}, {"word": "mass immigration", "ipa": "/ˌmæs ɪmɪˈɡreɪʃn/", "pos": "n", "explanation": "the arrival of very large numbers of people to live in a country", "example": "Politicians still disagree about the benefits and limits of mass immigration."}, {"word": "restrictive", "ipa": "/rɪˈstrɪktɪv/", "pos": "adj", "explanation": "limiting what people can do or who is allowed to do something", "example": "Some parties demand more restrictive rules for people who want to settle in the UK."}, {"word": "consensus", "ipa": "/kənˈsensəs/", "pos": "n", "explanation": "general agreement among most people in a group", "example": "There is a broad consensus that diversity has benefited the country."}, {"word": "aftermath", "ipa": "/ˈɑːftəmæθ/", "pos": "n", "explanation": "the period after a war, disaster or other important event, and its effects", "example": "In the aftermath of WWII, many colonies gained independence."}, {"word": "to be haunted by sth", "ipa": "/biː ˈhɔːntɪd baɪ/", "pos": "phr", "explanation": "to be unable to stop thinking about something, often something worrying", "example": "Churchill was haunted by the idea of a European continent in ruins."}, {"word": "sceptical", "ipa": "/ˈskeptɪkl/", "pos": "adj", "explanation": "having doubts about whether something is true, good or useful", "example": "Many British voters remained sceptical about a European parliament."}, {"word": "populist", "ipa": "/ˈpɒpjəlɪst/", "pos": "adj", "explanation": "claiming to represent ordinary people against the political elite, often with simple solutions", "example": "The populist UK Independence Party campaigned to leave the EU."}, {"word": "by a close margin", "ipa": "/baɪ ə ˌkləʊs ˈmɑːdʒɪn/", "pos": "phr", "explanation": "with only a small difference between the winner and the loser", "example": "The Leave side won the referendum by a close margin: 52% to 48%."}]};
+
+const content = document.getElementById('content');
+let list = null, n = 0;
+for (const w of DATA.words) {
+  if (w.section) {
+    const h = document.createElement('h2'); h.textContent = w.section; content.appendChild(h);
+    list = document.createElement('div'); list.className = 'list'; content.appendChild(list);
+    continue;
+  }
+  n++;
+  const row = document.createElement('div'); row.className = 'row';
+  const num = document.createElement('div'); num.className = 'num'; num.textContent = n;
+  const cell = document.createElement('div');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'word'; btn.textContent = w.word;
+  btn.dataset.say = w.say || w.word.replace(/\(.*?\)/g, '').trim();
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.innerHTML = [w.ipa ? esc(w.ipa) : '', w.pos ? '<i>(' + esc(w.pos) + ')</i>' : ''].join(' ')
+    + (w.forms ? '<br>' + esc(w.forms) : '');
+  cell.append(btn, meta);
+  const expl = document.createElement('div'); expl.className = 'expl'; expl.textContent = w.explanation;
+  const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = w.example; ex.dataset.say = w.example;
+  row.append(num, cell, expl, ex);
+  list.appendChild(row);
+}
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+// ---- speech ----
+const synth = window.speechSynthesis;
+let voice = null, rate = 0.95;
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices();
+  const gb = vs.filter(v => /^en[-_]GB/i.test(v.lang));
+  const pref = ['Daniel', 'Serena', 'Kate', 'Arthur', 'Martha', 'Google UK English Female', 'Google UK English Male'];
+  voice = pref.map(p => gb.find(v => v.name.includes(p))).find(Boolean)
+       || gb.find(v => v.localService) || gb[0]
+       || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if (!synth) document.getElementById('warn').style.display = 'block';
+else { pickVoice(); synth.onvoiceschanged = pickVoice; }
+
+let current = null;
+function speak(el) {
+  if (!synth) return;
+  synth.cancel();
+  if (current) current.classList.remove('playing');
+  const u = new SpeechSynthesisUtterance(el.dataset.say);
+  if (voice) u.voice = voice;
+  u.lang = voice ? voice.lang : 'en-GB';
+  u.rate = rate;
+  current = el; el.classList.add('playing');
+  u.onend = u.onerror = () => el.classList.remove('playing');
+  synth.speak(u);
+}
+content.addEventListener('click', e => {
+  const t = e.target.closest('.word, .ex');
+  if (t) speak(t);
+});
+
+const bN = document.getElementById('normal'), bS = document.getElementById('slow');
+bN.onclick = () => { rate = 0.95; bN.setAttribute('aria-pressed', 'true'); bS.setAttribute('aria-pressed', 'false'); };
+bS.onclick = () => { rate = 0.6;  bS.setAttribute('aria-pressed', 'true'); bN.setAttribute('aria-pressed', 'false'); };
+</script>
+</body>
+</html>

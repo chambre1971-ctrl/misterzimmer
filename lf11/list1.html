@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocabulary List No. 1</title>
+<style>
+  :root { --navy:#1f3a5f; --blue:#1f5fa8; --line:#c9d3df; --stripe:#f2f5f9; --sec:#dde5f0; --muted:#55606e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:#1c2430; background:#fff; }
+  header { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; justify-content:space-between; }
+  header h1 { font-size:1.15rem; margin:0; font-weight:600; }
+  .controls { display:flex; gap:8px; align-items:center; font-size:.9rem; }
+  .controls button { font:inherit; border:1px solid rgba(255,255,255,.5); background:transparent; color:#fff; border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .controls button[aria-pressed="true"] { background:#fff; color:var(--navy); }
+  main { max-width:1000px; margin:0 auto; padding:16px 16px 60px; }
+  .hint { color:var(--muted); font-size:.92rem; margin:4px 0 16px; }
+  h2 { font-size:1rem; color:var(--navy); background:var(--sec); margin:22px 0 0; padding:9px 12px; border-radius:8px 8px 0 0; }
+  .list { border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; overflow:hidden; }
+  .row { display:grid; grid-template-columns:42px minmax(170px,1.1fr) 1.4fr 1.4fr; gap:0 14px; padding:12px 12px; border-top:1px solid var(--line); align-items:start; }
+  .row:first-child { border-top:none; }
+  .row:nth-child(even) { background:var(--stripe); }
+  .num { color:var(--muted); text-align:right; padding-top:3px; font-variant-numeric:tabular-nums; }
+  .word { all:unset; cursor:pointer; color:var(--blue); font-weight:700; font-size:1.05rem; line-height:1.3; border-radius:6px; padding:2px 4px; margin:-2px -4px; -webkit-tap-highlight-color:transparent; }
+  .word::after { content:" \25B6"; font-size:.75em; }
+  .word:focus-visible { outline:2px solid var(--blue); }
+  .word.playing { background:#dbe8f8; }
+  .meta { color:var(--muted); font-size:.85rem; margin-top:3px; }
+  .meta i { font-style:italic; }
+  .expl { line-height:1.4; }
+  .ex { font-style:italic; line-height:1.4; cursor:pointer; }
+  .ex:hover { color:var(--blue); }
+  .ex.playing { color:var(--blue); }
+  .top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .home { display:inline-block; color:var(--navy); background:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:6px 14px; border-radius:999px; }
+  .home-bottom { text-align:center; margin-top:28px; }
+  .home-bottom .home { background:var(--navy); color:#fff; padding:10px 22px; font-size:1rem; }
+  .warn { display:none; background:#fff4d6; border:1px solid #e8c766; padding:10px 12px; border-radius:8px; margin-bottom:14px; }
+  @media (max-width:700px) {
+    .row { grid-template-columns:34px 1fr; }
+    .expl, .ex { grid-column:2; margin-top:6px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><a class="home" href="../">&#8962; Home</a><h1>Vocabulary List No. 1</h1></div>
+  <div class="controls">
+    <span>Speed:</span>
+    <button type="button" id="normal" aria-pressed="true">Normal</button>
+    <button type="button" id="slow" aria-pressed="false">Slow</button>
+  </div>
+</header>
+<main>
+  <div class="warn" id="warn">Your browser can't read words aloud. Please try Safari or Chrome.</div>
+  <p class="hint">Tap a blue word to hear it. Tap an example sentence to hear the whole sentence.</p>
+  <div id="content"></div>
+  <div class="home-bottom"><a class="home" href="../">&#8962; Home</a></div>
+</main>
+<script>
+const DATA = {"words": [{"section": "Vocabulary"}, {"word": "fairy tale", "ipa": "/ˈfeəri teɪl/", "pos": "n", "explanation": "a traditional story with magical events and imaginary characters", "example": "For many poor Europeans, life in America sounded like a fairy tale."}, {"word": "guarantee", "ipa": "/ˌɡærənˈtiː/", "pos": "n", "explanation": "a promise that something will happen or be true", "example": "There is no guarantee that hard work alone will lead to success."}, {"word": "tug of war", "ipa": "/ˌtʌɡ əv ˈwɔː/", "pos": "n", "explanation": "a contest in which two teams pull on opposite ends of a rope", "example": "The debate about immigration has turned into a political tug of war."}, {"word": "harsh", "ipa": "/hɑːʃ/", "pos": "adj", "explanation": "very strict, severe, or unpleasant", "example": "The first winters in New England were harsh, and many settlers died."}, {"word": "permit", "ipa": "/pəˈmɪt/", "pos": "v", "explanation": "to allow something to happen", "example": "For a long time, the law did not permit women to vote."}, {"word": "considerable", "ipa": "/kənˈsɪdərəbl/", "pos": "adj", "explanation": "large in amount, size, or importance", "example": "Crossing the Atlantic required considerable courage."}, {"word": "reveal", "ipa": "/rɪˈviːl/", "pos": "v", "explanation": "to make something known or visible", "example": "Their letters reveal how lonely many immigrants felt."}, {"word": "gross", "ipa": "/ɡrəʊs/", "pos": "adj", "explanation": "extremely unpleasant or disgusting", "example": "Conditions on the overcrowded ships were truly gross."}, {"word": "to despair", "ipa": "/dɪˈspeə/", "pos": "v", "explanation": "to lose all hope", "example": "Even in the worst times, the family refused to despair."}, {"word": "doom", "ipa": "/duːm/", "pos": "n", "explanation": "a terrible fate or unavoidable destruction", "example": "Without a harvest, the colony seemed to face certain doom."}, {"word": "sculptor", "ipa": "/ˈskʌlptə/", "pos": "n", "explanation": "a person who creates sculptures", "example": "The French sculptor Frédéric Bartholdi designed the Statue of Liberty."}, {"word": "plague", "ipa": "/pleɪɡ/", "pos": "n", "explanation": "a disease that spreads quickly and affects many people", "example": "In the 14th century, the plague killed millions of people in Europe."}, {"word": "to radiate", "ipa": "/ˈreɪdieɪt/", "pos": "v", "explanation": "to send out energy, heat, light, or a particular feeling", "example": "The young senator seemed to radiate optimism."}, {"word": "persecution", "ipa": "/ˌpɜːsɪˈkjuːʃn/", "pos": "n", "explanation": "cruel or unfair treatment of a person or group over a long period", "example": "The Pilgrims left England to escape religious persecution."}, {"word": "persecute", "ipa": "/ˈpɜːsɪkjuːt/", "pos": "v", "explanation": "to treat someone cruelly or unfairly because of their beliefs or identity", "example": "Many religious minorities were persecuted in Europe."}, {"word": "peak", "ipa": "/piːk/", "pos": "n", "explanation": "the highest point or level of something", "example": "Immigration through Ellis Island reached its peak in 1907."}, {"word": "yearn", "ipa": "/jɜːn/", "pos": "v", "explanation": "to have a strong desire for something", "example": "Millions of people yearned for a better life across the ocean."}, {"word": "enlightenment", "ipa": "/ɪnˈlaɪtnmənt/", "pos": "n", "explanation": "a state of greater knowledge, understanding, or wisdom", "example": "The ideas of the Enlightenment shaped the Declaration of Independence."}, {"word": "isolated", "ipa": "/ˈaɪsəleɪtɪd/", "pos": "adj", "explanation": "separated from others; alone or remote", "example": "Many farms on the prairie were completely isolated."}, {"word": "opportunity", "ipa": "/ˌɒpəˈtjuːnəti/", "pos": "n", "explanation": "a chance to do or achieve something", "example": "America was praised as the land of opportunity."}, {"word": "origin", "ipa": "/ˈɒrɪdʒɪn/", "pos": "n", "explanation": "the place or point where something begins", "example": "Many Americans are proud of their family's origin."}, {"word": "prosper", "ipa": "/ˈprɒspə/", "pos": "v", "explanation": "to be successful and do well, especially financially", "example": "Some immigrants prospered quickly, while others struggled for decades."}, {"word": "clash", "ipa": "/klæʃ/", "pos": "n", "explanation": "a serious disagreement or conflict", "example": "There were frequent clashes between settlers and Native Americans."}, {"word": "culminate", "ipa": "/ˈkʌlmɪneɪt/", "pos": "v", "explanation": "to reach the highest point or final stage of something", "example": "The civil rights movement culminated in the Civil Rights Act of 1964."}, {"word": "ensue", "ipa": "/ɪnˈsjuː/", "pos": "v", "explanation": "to happen as a result of something else", "example": "When the factory closed, a long period of poverty ensued."}, {"word": "to draft", "ipa": "/drɑːft/", "pos": "v", "explanation": "to write a first version of a text or plan", "example": "Thomas Jefferson drafted the Declaration of Independence in 1776."}, {"word": "intrepid", "ipa": "/ɪnˈtrepɪd/", "pos": "adj", "explanation": "very brave and not afraid of danger", "example": "Intrepid explorers travelled west into unknown territory."}, {"word": "oppression", "ipa": "/əˈpreʃn/", "pos": "n", "explanation": "cruel or unfair control over people", "example": "Enslaved people suffered centuries of oppression."}, {"word": "abolition", "ipa": "/ˌæbəˈlɪʃn/", "pos": "n", "explanation": "the act of officially ending a system, practice, or institution", "example": "The abolition of slavery in the USA came in 1865."}, {"word": "famine", "ipa": "/ˈfæmɪn/", "pos": "n", "explanation": "an extreme shortage of food affecting many people", "example": "The Irish famine of the 1840s drove a million people to emigrate."}]};
+
+const content = document.getElementById('content');
+let list = null, n = 0;
+for (const w of DATA.words) {
+  if (w.section) {
+    const h = document.createElement('h2'); h.textContent = w.section; content.appendChild(h);
+    list = document.createElement('div'); list.className = 'list'; content.appendChild(list);
+    continue;
+  }
+  n++;
+  const row = document.createElement('div'); row.className = 'row';
+  const num = document.createElement('div'); num.className = 'num'; num.textContent = n;
+  const cell = document.createElement('div');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'word'; btn.textContent = w.word;
+  btn.dataset.say = w.say || w.word.replace(/\(.*?\)/g, '').trim();
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.innerHTML = [w.ipa ? esc(w.ipa) : '', w.pos ? '<i>(' + esc(w.pos) + ')</i>' : ''].join(' ')
+    + (w.forms ? '<br>' + esc(w.forms) : '');
+  cell.append(btn, meta);
+  const expl = document.createElement('div'); expl.className = 'expl'; expl.textContent = w.explanation;
+  const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = w.example; ex.dataset.say = w.example;
+  row.append(num, cell, expl, ex);
+  list.appendChild(row);
+}
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+// ---- speech ----
+const synth = window.speechSynthesis;
+let voice = null, rate = 0.95;
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices();
+  const gb = vs.filter(v => /^en[-_]GB/i.test(v.lang));
+  const pref = ['Daniel', 'Serena', 'Kate', 'Arthur', 'Martha', 'Google UK English Female', 'Google UK English Male'];
+  voice = pref.map(p => gb.find(v => v.name.includes(p))).find(Boolean)
+       || gb.find(v => v.localService) || gb[0]
+       || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if (!synth) document.getElementById('warn').style.display = 'block';
+else { pickVoice(); synth.onvoiceschanged = pickVoice; }
+
+let current = null;
+function speak(el) {
+  if (!synth) return;
+  synth.cancel();
+  if (current) current.classList.remove('playing');
+  const u = new SpeechSynthesisUtterance(el.dataset.say);
+  if (voice) u.voice = voice;
+  u.lang = voice ? voice.lang : 'en-GB';
+  u.rate = rate;
+  current = el; el.classList.add('playing');
+  u.onend = u.onerror = () => el.classList.remove('playing');
+  synth.speak(u);
+}
+content.addEventListener('click', e => {
+  const t = e.target.closest('.word, .ex');
+  if (t) speak(t);
+});
+
+const bN = document.getElementById('normal'), bS = document.getElementById('slow');
+bN.onclick = () => { rate = 0.95; bN.setAttribute('aria-pressed', 'true'); bS.setAttribute('aria-pressed', 'false'); };
+bS.onclick = () => { rate = 0.6;  bS.setAttribute('aria-pressed', 'true'); bN.setAttribute('aria-pressed', 'false'); };
+</script>
+</body>
+</html>
