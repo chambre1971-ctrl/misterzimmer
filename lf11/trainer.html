@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vocab Trainer – English LF 11</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#fffdf8; --ink:#1f2a33; --muted:#6b747c; --line:#e2ddd2;
+    --accent:#1d5c63; --accent-soft:#dcebea; --good:#2e7d4f; --good-soft:#e1f1e6;
+    --bad:#b3402f; --bad-soft:#f7e2dd; --warn:#a86b00; --warn-soft:#f8ecd2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:680px;margin:0 auto;padding:20px 18px 40px;min-height:100%;display:flex;flex-direction:column}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px}
+  header h1{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0;font-weight:700}
+  header .sub{font-size:14px;color:var(--muted);text-align:right}
+  h2{font-size:26px;line-height:1.2;margin:0 0 6px}
+  p.lead{color:var(--muted);margin:0 0 22px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .label{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:20px 0 8px}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mode{appearance:none;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:16px;text-align:left;cursor:pointer;color:inherit;font:inherit}
+  .mode b{display:block;font-size:18px;margin-bottom:4px}
+  .mode span{font-size:14px;color:var(--muted)}
+  .mode[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .seg{display:flex;background:#ebe6dc;border-radius:12px;padding:4px;gap:4px}
+  .seg button{flex:1;appearance:none;border:0;background:transparent;border-radius:9px;padding:10px 8px;font:inherit;font-size:15px;color:var(--muted);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .btn{appearance:none;border:0;border-radius:12px;padding:14px 20px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+  .btn.block{width:100%;margin-top:24px;font-size:18px;padding:16px}
+  .btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+  .btn.good{background:var(--good)} .btn.bad{background:var(--bad)}
+  .btn:disabled{opacity:.4}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .progress{height:8px;background:#e6e1d7;border-radius:99px;overflow:hidden;margin-bottom:8px}
+  .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .meta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:16px}
+  .flash{perspective:1200px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .flash-inner{position:relative;min-height:260px;transition:transform .45s;transform-style:preserve-3d}
+  .flash.flipped .flash-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  .face.back{transform:rotateY(180deg);background:#fbfaf5}
+  .word{font-size:30px;font-weight:700;line-height:1.2}
+  .ipa{color:var(--muted);font-size:16px;margin-top:6px}
+  .expl{font-size:20px;line-height:1.4}
+  .ex{font-size:16px;color:var(--muted);font-style:italic;margin-top:14px}
+  .hint{font-size:13px;color:var(--muted);margin-top:18px}
+  .speak{appearance:none;border:0;background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;margin-top:14px;cursor:pointer}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 22px}
+  input.answer{width:100%;font:inherit;font-size:22px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);margin-top:18px;outline:none}
+  input.answer:focus{border-color:var(--accent)}
+  .fb{margin-top:14px;border-radius:12px;padding:14px 16px;font-size:16px;display:none}
+  .fb.show{display:block}
+  .fb.good{background:var(--good-soft);color:var(--good)}
+  .fb.bad{background:var(--bad-soft);color:var(--bad)}
+  .fb.warn{background:var(--warn-soft);color:var(--warn)}
+  .fb b.sol{font-size:20px;color:var(--ink)}
+  .linkbtn{appearance:none;border:0;background:none;color:var(--muted);text-decoration:underline;font:inherit;font-size:14px;padding:8px 0;cursor:pointer}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:28px}
+  .stat span{font-size:13px;color:var(--muted)}
+  ul.hard{list-style:none;padding:0;margin:0}
+  ul.hard li{padding:10px 0;border-bottom:1px solid var(--line)}
+  ul.hard li b{display:block}
+  ul.hard li span{font-size:14px;color:var(--muted)}
+  .hidden{display:none!important}
+  footer{margin-top:auto;padding-top:28px;font-size:12px;color:var(--muted);text-align:center}
+  @media (max-width:420px){.modes{grid-template-columns:1fr}.word{font-size:26px}}
+</style>
+</head>
+<body>
+<div style="padding:12px 12px 0"><a href="../" style="display:inline-block;background:#1f3a5f;color:#fff;text-decoration:none;font:600 14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:7px 14px;border-radius:999px">&#8962; Home</a></div>
+<div class="wrap">
+  <header>
+    <h1>Vocab Trainer</h1>
+    <div class="sub" id="hdrSub"></div>
+  </header>
+
+  <!-- START -->
+  <section id="start">
+    <h2 id="title"></h2>
+    <p class="lead" id="lead"></p>
+    <div class="panel">
+      <div class="label" style="margin-top:0">Practice mode</div>
+      <div class="modes">
+        <button class="mode" data-mode="cards" aria-pressed="true"><b>Flashcards</b><span>Flip the card, rate yourself honestly</span></button>
+        <button class="mode" data-mode="type" aria-pressed="false"><b>Type the word</b><span>Read the explanation, write the word</span></button>
+      </div>
+      <div id="dirBox">
+        <div class="label">Front of card</div>
+        <div class="seg" id="dirSeg">
+          <button data-dir="e2w" aria-pressed="true">Explanation → word</button>
+          <button data-dir="w2e" aria-pressed="false">Word → explanation</button>
+        </div>
+      </div>
+      <div class="label">Order</div>
+      <div class="seg" id="ordSeg">
+        <button data-ord="shuffle" aria-pressed="true">Shuffled</button>
+        <button data-ord="list" aria-pressed="false">As on the list</button>
+      </div>
+      <button class="btn block" id="go">Let's go</button>
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section id="cards" class="hidden">
+    <div class="progress"><i id="cProg"></i></div>
+    <div class="meta"><span id="cLeft"></span><span id="cRight"></span></div>
+    <div class="flash" id="flash">
+      <div class="flash-inner">
+        <div class="face front" id="cFront"></div>
+        <div class="face back" id="cBack"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:16px" id="cBtns">
+      <button class="btn bad" id="cNo">Again</button>
+      <button class="btn good" id="cYes">Got it</button>
+    </div>
+    <button class="btn block ghost" id="cFlip" style="margin-top:16px">Flip</button>
+    <button class="linkbtn" data-quit>End practice</button>
+  </section>
+
+  <!-- TYPE -->
+  <section id="type" class="hidden">
+    <div class="progress"><i id="tProg"></i></div>
+    <div class="meta"><span id="tLeft"></span><span id="tRight"></span></div>
+    <div class="qcard">
+      <div class="expl" id="tExpl"></div>
+      <div class="ex" id="tEx"></div>
+      <form id="tForm" autocomplete="off">
+        <input class="answer" id="tIn" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="English word …">
+      </form>
+      <div class="fb" id="tFb"></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" id="tHint">Hint</button>
+      <button class="btn" id="tCheck">Check</button>
+    </div>
+    <div class="row">
+      <button class="linkbtn" id="tSkip" style="text-align:left">I don't know – show me</button>
+      <button class="linkbtn" data-quit style="text-align:right">End practice</button>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section id="done" class="hidden">
+    <h2 id="dTitle">Well done!</h2>
+    <p class="lead" id="dLead"></p>
+    <div class="stats">
+      <div class="stat"><b id="sAll">0</b><span>words</span></div>
+      <div class="stat"><b id="sFirst">0</b><span>right first time</span></div>
+      <div class="stat"><b id="sHard">0</b><span>repeated</span></div>
+    </div>
+    <div id="hardBox" class="panel">
+      <div class="label" style="margin-top:0">Keep practising these words</div>
+      <ul class="hard" id="hardList"></ul>
+    </div>
+    <button class="btn block" id="dHard">Practise only these words again</button>
+    <button class="btn block ghost" id="dHome" style="margin-top:12px">Back to start</button>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const SET = {"title": "The UK today and in the past", "cls": "English LF 11", "note": "List No. 5 – The UK today and in the past", "items": [{"w": "to dominate", "e": "to have power and control over other people or countries", "x": "Over several centuries, England came to dominate its smaller neighbours.", "ipa": "/ˈdɒmɪneɪt/ (v)"}, {"w": "to annex", "e": "to take control of a territory and make it part of your own country, often by force", "x": "By 1542, Wales had been fully annexed by England.", "ipa": "/əˈneks/ (v)"}, {"w": "unrest", "e": "a situation in which people are angry and protest, sometimes violently", "x": "English rule caused repeated unrest in Ireland.", "ipa": "/ʌnˈrest/ (n)"}, {"w": "home rule", "e": "the right of a region to govern its own internal affairs", "x": "Irish nationalists campaigned for home rule throughout the 19th century.", "ipa": "/ˌhəʊm ˈruːl/ (n)"}, {"w": "autonomy", "e": "the freedom of a region or group to make its own decisions", "x": "The Scottish Parliament wants more autonomy over taxes and immigration.", "ipa": "/ɔːˈtɒnəmi/ (n)"}, {"w": "referendum", "e": "a vote in which all citizens decide directly on one important political question", "x": "In the 2014 referendum, 55% of Scots voted to stay in the UK.", "ipa": "/ˌrefəˈrendəm/ (n)"}, {"w": "to fuel", "e": "to make a feeling, debate or situation stronger or more intense", "x": "Brexit has fuelled demands for a second vote on Scottish independence.", "ipa": "/ˈfjuːəl/ (v)"}, {"w": "North-South divide", "e": "the economic and cultural differences between the north and the south of England", "x": "House prices are a clear sign of the North-South divide.", "ipa": "/ˌnɔːθ ˈsaʊθ dɪˌvaɪd/ (n)"}, {"w": "class-ridden", "e": "strongly affected by divisions between social groups (critical)", "x": "Foreign observers have often described Britain as a class-ridden society.", "ipa": "/ˈklɑːs ˌrɪdn/ (adj)"}, {"w": "the less privileged", "e": "people who have less money, education and opportunity than others", "x": "Victorian charities tried to help the less privileged in the industrial cities.", "ipa": "/ðə ˌles ˈprɪvəlɪdʒd/ (phr)"}, {"w": "heartland", "e": "the central area where an activity or group is strongest", "x": "The North was the heartland of the Industrial Revolution.", "ipa": "/ˈhɑːtlænd/ (n)"}, {"w": "notorious", "e": "well known for something bad", "x": "The Victorian slums were notorious for crime and disease.", "ipa": "/nəʊˈtɔːriəs/ (adj)"}, {"w": "welfare state", "e": "a system in which the government pays for health care, pensions and support for the poor", "x": "The NHS was created in 1948 as a central part of the welfare state.", "ipa": "/ˌwelfeə ˈsteɪt/ (n)"}, {"w": "from the cradle to the grave", "e": "during a person's whole life, from birth to death", "x": "The new system promised security from the cradle to the grave.", "ipa": "/frəm ðə ˌkreɪdl tə ðə ˈɡreɪv/ (phr)"}, {"w": "self-reliance", "e": "the ability to look after yourself without help from others or the state", "x": "Conservative governments cut benefits to encourage self-reliance.", "ipa": "/ˌself rɪˈlaɪəns/ (n)"}, {"w": "settler", "e": "a person who goes to live in a new country or region and makes a home there", "x": "British settlers arrived in North America in the early 17th century.", "ipa": "/ˈsetlə/ (n)"}, {"w": "colony", "e": "a country or area ruled by another, more powerful country", "x": "India was the largest and richest British colony.", "ipa": "/ˈkɒləni/ (n)"}, {"w": "exploitation", "e": "the unfair use of people or resources for your own profit", "x": "The exploitation of enslaved people made many British merchants rich.", "ipa": "/ˌeksplɔɪˈteɪʃn/ (n)"}, {"w": "to clash with", "e": "to fight or argue with a person or group", "x": "British troops often clashed with local rulers in India.", "ipa": "/ˈklæʃ wɪð/ (v)"}, {"w": "acquisition", "e": "the act of gaining something, e.g. land, power or property (formal)", "x": "The acquisition of new territories in Africa made Britain the most powerful nation on earth.", "ipa": "/ˌækwɪˈzɪʃn/ (n)"}, {"w": "the Commonwealth", "e": "an association of 54 independent states, most of them former British territories", "x": "Athletes from all over the Commonwealth compete in the Commonwealth Games.", "ipa": "/ðə ˈkɒmənwelθ/ (n)"}, {"w": "labour shortage", "e": "a situation in which there are not enough workers for the jobs available", "x": "After WWII, Britain invited workers from the Caribbean to overcome a labour shortage.", "ipa": "/ˈleɪbə ˌʃɔːtɪdʒ/ (n)"}, {"w": "mass immigration", "e": "the arrival of very large numbers of people to live in a country", "x": "Politicians still disagree about the benefits and limits of mass immigration.", "ipa": "/ˌmæs ɪmɪˈɡreɪʃn/ (n)"}, {"w": "restrictive", "e": "limiting what people can do or who is allowed to do something", "x": "Some parties demand more restrictive rules for people who want to settle in the UK.", "ipa": "/rɪˈstrɪktɪv/ (adj)"}, {"w": "consensus", "e": "general agreement among most people in a group", "x": "There is a broad consensus that diversity has benefited the country.", "ipa": "/kənˈsensəs/ (n)"}, {"w": "aftermath", "e": "the period after a war, disaster or other important event, and its effects", "x": "In the aftermath of WWII, many colonies gained independence.", "ipa": "/ˈɑːftəmæθ/ (n)"}, {"w": "to be haunted by sth", "e": "to be unable to stop thinking about something, often something worrying", "x": "Churchill was haunted by the idea of a European continent in ruins.", "ipa": "/biː ˈhɔːntɪd baɪ/ (phr)"}, {"w": "sceptical", "e": "having doubts about whether something is true, good or useful", "x": "Many British voters remained sceptical about a European parliament.", "ipa": "/ˈskeptɪkl/ (adj)"}, {"w": "populist", "e": "claiming to represent ordinary people against the political elite, often with simple solutions", "x": "The populist UK Independence Party campaigned to leave the EU.", "ipa": "/ˈpɒpjəlɪst/ (adj)"}, {"w": "by a close margin", "e": "with only a small difference between the winner and the loser", "x": "The Leave side won the referendum by a close margin: 52% to 48%.", "ipa": "/baɪ ə ˌkləʊs ˈmɑːdʒɪn/ (phr)"}]};
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STOP = new Set(['to','be','the','a','an','of','by','with','in','on','up','out','for','at','and','from','sb','sth','not','it','is','i','one','ones','oneself','somebody','something','someone','your','sb/sth','into','onto','all','that','have','has','take','get']);
+
+function norm(s){
+  return s.toLowerCase()
+    .replace(/[’‘`´]/g,"'")
+    .replace(/\(.*?\)/g,' ')
+    .replace(/\bsb\/sth\b|\bsth\.?\/sb\.?|\bsb\b\.?|\bsth\b\.?|\bsomebody\b|\bsomething\b|\bsomeone\b|\bone's\b|\boneself\b/g,' ')
+    .replace(/…|\.\.\./g,' ')
+    .replace(/'/g,'')
+    .replace(/[-–]/g,' ')
+    .replace(/[^a-z0-9#+ äöüéè]/g,' ')
+    .replace(/\s+/g,' ').trim()
+    .replace(/^to /,'');
+}
+function answers(word){
+  const out = new Set();
+  const add = s => { const n = norm(s); if(n){ out.add(n); out.add(n.replace(/^the /,'')); out.add(n.replace(/^be /,'')); } };
+  add(word);
+  // irregular forms / variants like "lend, lent, lent" or "visa, visas"
+  if(word.includes(',')) word.split(',').forEach(add);
+  if(word.includes('/')) word.split('/').forEach(add);
+  // "(for)", "(in)", "(up)" optional parts → also accept with them
+  if(/\(.*?\)/.test(word)) add(word.replace(/[()]/g,''));
+  return [...out];
+}
+function lev(a,b){
+  const m=a.length,n=b.length; if(Math.abs(m-n)>2) return 3;
+  let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){ const cur=[i];
+    for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur; }
+  return prev[n];
+}
+function check(input, word){
+  const n = norm(input); if(!n) return 'empty';
+  const ok = answers(word);
+  if(ok.includes(n)) return 'right';
+  for(const a of ok){ const d = lev(n,a); if((a.length>=4 && d===1) || (a.length>=9 && d===2)) return 'almost'; }
+  return 'wrong';
+}
+function mask(text, word){
+  if(!text) return '';
+  const toks = new Set();
+  norm(word.replace(/,/g,' ')).split(' ').forEach(t => { if(t.length>=3 && !STOP.has(t)) toks.add(t); });
+  if(toks.size===0){ const t = norm(word); if(t) toks.add(t); }
+  let out = esc(text);
+  toks.forEach(t => {
+    const e = t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const pat = t.length>5 ? e.slice(0, Math.max(5, t.length-2)) + "[a-z]*" : e + "[a-z]{0,4}";
+    out = out.replace(new RegExp("\\b"+pat+"\\b","gi"), '<span style="letter-spacing:.1em;color:#9aa1a6">_____</span>');
+  });
+  return out;
+}
+let voice = null;
+function pickVoice(){
+  try{ const vs = speechSynthesis.getVoices();
+    voice = vs.find(v=>/en[-_]GB/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang)) || null; }catch(e){}
+}
+try{ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }catch(e){}
+function speak(text){
+  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/\bsb\b/g,'somebody').replace(/\bsth\b/g,'something'));
+    u.lang='en-GB'; if(voice) u.voice=voice; u.rate=.9; speechSynthesis.speak(u);}catch(e){}
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- state ---------- */
+const opts = {mode:'cards', dir:'e2w', ord:'shuffle'};
+let S = null; // session
+
+function show(id){ ['start','cards','type','done'].forEach(s => $(s).classList.toggle('hidden', s!==id)); window.scrollTo(0,0); }
+
+function startSession(items){
+  const pool = items.map(it => ({...it}));
+  S = { all: pool, queue: opts.ord==='shuffle' ? shuffle(pool.slice()) : pool.slice(),
+        done: 0, firstTry: 0, missed: new Set(), cur: null, tries: 0 };
+  if(opts.mode==='cards'){ show('cards'); nextCard(); } else { show('type'); nextTyped(); }
+}
+function requeue(item){
+  const pos = Math.min(S.queue.length, 3 + Math.floor(Math.random()*3));
+  S.queue.splice(pos, 0, item);
+}
+function updateMeta(p){
+  const total = S.all.length;
+  $(p+'Prog').style.width = (S.done/total*100)+'%';
+  $(p+'Left').textContent = S.done + ' of ' + total + ' learnt';
+  $(p+'Right').textContent = S.queue.length ? S.queue.length + (S.queue.length===1?' card':' cards') + ' left in the pile' : '';
+}
+
+/* ---------- cards ---------- */
+function wordBlock(it){
+  return '<div class="word">'+esc(it.w)+'</div>' + (it.ipa ? '<div class="ipa">'+esc(it.ipa)+'</div>' : '') +
+         '<button class="speak" data-say="'+esc(it.w)+'">🔊 listen</button>';
+}
+function explBlock(it, masked){
+  return '<div class="expl">'+(masked? mask(it.e,it.w) : esc(it.e))+'</div>' +
+         (it.x ? '<div class="ex">'+(masked? mask(it.x,it.w) : esc(it.x))+'</div>' : '');
+}
+function nextCard(){
+  if(!S.queue.length) return finish();
+  S.cur = S.queue.shift();
+  const it = S.cur;
+  const wasFlipped = $('flash').classList.contains('flipped');
+  $('flash').classList.remove('flipped');
+  if(wasFlipped) $('cBack').innerHTML = '';
+  setTimeout(()=>{
+    if(opts.dir==='e2w'){ $('cFront').innerHTML = explBlock(it,true) + '<div class="hint">Tap to flip</div>';
+                          $('cBack').innerHTML = wordBlock(it) + (it.x? '<div class="ex">'+esc(it.x)+'</div>':''); }
+    else { $('cFront').innerHTML = wordBlock(it) + '<div class="hint">Tap to flip</div>';
+           $('cBack').innerHTML = explBlock(it,false); }
+  }, wasFlipped ? 250 : 0);
+  $('cBtns').classList.add('hidden'); $('cFlip').classList.remove('hidden');
+  updateMeta('c');
+}
+function flip(){
+  $('flash').classList.toggle('flipped');
+  $('cBtns').classList.remove('hidden'); $('cFlip').classList.add('hidden');
+}
+function rateCard(knew){
+  const it = S.cur;
+  if(knew){ S.done++; if(!S.missed.has(it)) S.firstTry++; }
+  else { S.missed.add(it); requeue(it); }
+  nextCard();
+}
+
+/* ---------- typing ---------- */
+function nextTyped(){
+  if(!S.queue.length) return finish();
+  S.cur = S.queue.shift(); S.tries = 0; S.hint = 0; S.answered = false;
+  const it = S.cur;
+  $('tExpl').innerHTML = mask(it.e, it.w);
+  $('tEx').innerHTML = it.x ? mask(it.x, it.w) : '';
+  $('tIn').value=''; $('tIn').disabled=false;
+  $('tFb').className='fb'; $('tFb').innerHTML='';
+  $('tCheck').textContent='Check'; $('tHint').disabled=false; $('tSkip').classList.remove('hidden');
+  updateMeta('t');
+  setTimeout(()=>{ try{$('tIn').focus();}catch(e){} }, 50);
+}
+function solutionHTML(it){
+  return '<b class="sol">'+esc(it.w)+'</b>'+(it.ipa? ' <span style="color:var(--muted)">'+esc(it.ipa)+'</span>':'')+
+         ' <button class="speak" style="margin:0 0 0 6px" data-say="'+esc(it.w)+'">🔊</button>';
+}
+function typedCheck(){
+  const it = S.cur;
+  if(S.answered){ nextTyped(); return; }
+  const r = check($('tIn').value, it.w);
+  const fb = $('tFb');
+  if(r==='empty'){ $('tIn').focus(); return; }
+  if(r==='right'){
+    S.answered = true; S.done++; if(!S.missed.has(it) && S.tries===0 && S.hint===0) S.firstTry++; else S.missed.add(it);
+    fb.className='fb show good'; fb.innerHTML='Correct! '+solutionHTML(it);
+    $('tIn').disabled=true; $('tCheck').textContent='Next'; $('tHint').disabled=true; $('tSkip').classList.add('hidden');
+  } else if(r==='almost' && S.tries===0){
+    S.tries++;
+    fb.className='fb show warn'; fb.innerHTML='Almost! Check your spelling and try again.';
+    $('tIn').focus();
+  } else if(S.tries===0 && r==='wrong'){
+    S.tries++;
+    fb.className='fb show bad'; fb.innerHTML='Not quite. Have another go – or take a hint.';
+    $('tIn').select();
+  } else {
+    reveal(true);
+  }
+}
+function reveal(afterTry){
+  const it = S.cur; S.answered = true; S.missed.add(it); requeue(it);
+  const fb = $('tFb');
+  fb.className='fb show bad';
+  fb.innerHTML=(afterTry?'The correct answer: ':'Answer: ')+solutionHTML(it)+
+    '<div style="margin-top:8px;font-size:14px;color:var(--muted)">This word will come up again soon.</div>'+
+    (afterTry? '<button class="linkbtn" id="tOverride">I was right</button>':'');
+  $('tIn').disabled=true; $('tCheck').textContent='Next'; $('tHint').disabled=true; $('tSkip').classList.add('hidden');
+  const ov = $('tOverride');
+  if(ov) ov.onclick = () => { const i = S.queue.indexOf(it); if(i>-1) S.queue.splice(i,1); S.done++; fb.className='fb show good'; fb.innerHTML='Okay, counted as correct. '+solutionHTML(it); updateMeta('t'); };
+}
+function hint(){
+  const it = S.cur; const target = answers(it.w)[0] || '';
+  S.hint++;
+  const shown = Math.min(target.length, S.hint);
+  const pattern = target.split('').map((c,i)=> c===' ' ? '&nbsp;&nbsp;' : (i<shown ? esc(c) : '_')).join(' ');
+  $('tFb').className='fb show warn';
+  $('tFb').innerHTML='Hint: <span style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.05em">'+pattern+'</span> ('+target.replace(/ /g,'').length+' letters)';
+  $('tIn').focus();
+}
+
+/* ---------- finish ---------- */
+function finish(){
+  show('done');
+  const total = S.all.length, hard = [...S.missed];
+  $('sAll').textContent = total; $('sFirst').textContent = S.firstTry; $('sHard').textContent = hard.length;
+  $('dLead').textContent = hard.length===0 ? 'You knew every word first time – great job!' :
+     'You worked through all '+total+' words. You had to repeat '+hard.length+' of them.';
+  $('hardBox').classList.toggle('hidden', hard.length===0);
+  $('dHard').classList.toggle('hidden', hard.length===0);
+  $('hardList').innerHTML = hard.map(it=>'<li><b>'+esc(it.w)+'</b><span>'+esc(it.e)+'</span></li>').join('');
+  S.hardItems = hard;
+}
+
+/* ---------- wiring ---------- */
+$('title').textContent = SET.title;
+$('hdrSub').textContent = SET.cls;
+$('lead').textContent = SET.items.length + ' words' + (SET.note ? ' · ' + SET.note : '');
+$('foot').textContent = 'Your progress is not saved – just reload the page to start again.';
+document.title = "Vocab Trainer – " + SET.cls;
+
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => {
+  opts.mode = b.dataset.mode;
+  document.querySelectorAll('.mode').forEach(x => x.setAttribute('aria-pressed', x===b));
+  $('dirBox').classList.toggle('hidden', opts.mode!=='cards');
+});
+document.querySelectorAll('#dirSeg button').forEach(b => b.onclick = () => { opts.dir=b.dataset.dir; document.querySelectorAll('#dirSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
+document.querySelectorAll('#ordSeg button').forEach(b => b.onclick = () => { opts.ord=b.dataset.ord; document.querySelectorAll('#ordSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
+$('go').onclick = () => startSession(SET.items);
+$('flash').onclick = e => { if(e.target.closest('.speak')) return; flip(); };
+$('cFlip').onclick = flip;
+$('cYes').onclick = () => rateCard(true);
+$('cNo').onclick = () => rateCard(false);
+$('tForm').onsubmit = e => { e.preventDefault(); typedCheck(); };
+$('tCheck').onclick = typedCheck;
+$('tHint').onclick = hint;
+$('tSkip').onclick = () => reveal(false);
+$('dHard').onclick = () => startSession(S.hardItems);
+$('dHome').onclick = () => show('start');
+document.querySelectorAll('[data-quit]').forEach(b => b.onclick = () => { if(S && S.done>0) finish(); else show('start'); });
+document.addEventListener('click', e => { const s = e.target.closest('.speak'); if(s){ e.stopPropagation(); speak(s.dataset.say); } }, true);
+document.addEventListener('keydown', e => {
+  if($('cards').classList.contains('hidden')) return;
+  if(e.key===' '){ e.preventDefault(); flip(); }
+  if(!$('cBtns').classList.contains('hidden')){ if(e.key==='ArrowRight') rateCard(true); if(e.key==='ArrowLeft') rateCard(false); }
+});
+</script>
+</body>
+</html>
