@@ -157,10 +157,10 @@
       <div class="stat"><b id="sHard">0</b><span>repeated</span></div>
     </div>
     <div id="hardBox" class="panel">
-      <div class="label" style="margin-top:0">Keep practising these words</div>
+      <div class="label" style="margin-top:0">Keep practicing these words</div>
       <ul class="hard" id="hardList"></ul>
     </div>
-    <button class="btn block" id="dHard">Practise only these words again</button>
+    <button class="btn block" id="dHard">Practice only these words again</button>
     <button class="btn block ghost" id="dHome" style="margin-top:12px">Back to start</button>
   </section>
 
@@ -257,7 +257,7 @@ function requeue(item){
 function updateMeta(p){
   const total = S.all.length;
   $(p+'Prog').style.width = (S.done/total*100)+'%';
-  $(p+'Left').textContent = S.done + ' of ' + total + ' learnt';
+  $(p+'Left').textContent = S.done + ' of ' + total + ' learned';
   $(p+'Right').textContent = S.queue.length ? S.queue.length + (S.queue.length===1?' card':' cards') + ' left in the pile' : '';
 }
 
