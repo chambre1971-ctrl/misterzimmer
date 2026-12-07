@@ -105,6 +105,10 @@
       </div>
       <button class="btn block" id="go">Let's go</button>
     </div>
+    <details open class="panel" id="wordsBox" style="margin-top:16px">
+      <summary style="cursor:pointer;font-weight:600">Words in this set</summary>
+      <ol id="wordsList" style="margin:12px 0 0;padding-left:1.6em;columns:2;column-gap:28px;line-height:1.7"></ol>
+    </details>
   </section>
 
   <!-- CARDS -->
@@ -373,6 +377,7 @@ function finish(){
 /* ---------- wiring ---------- */
 $('title').textContent = SET.title;
 $('hdrSub').textContent = SET.cls;
+$('wordsList').innerHTML = SET.items.map(it => '<li>'+esc(it.w)+'</li>').join('');
 $('lead').textContent = SET.items.length + ' words' + (SET.note ? ' · ' + SET.note : '');
 $('foot').textContent = 'Your progress is not saved – just reload the page to start again.';
 document.title = "Vocab Trainer – " + SET.cls;
