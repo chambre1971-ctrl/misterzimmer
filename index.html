@@ -40,6 +40,13 @@
   .meta { color:var(--muted); font-size:.85rem; margin-top:2px; }
   .arrow { margin-left:auto; color:var(--muted); font-size:1.2rem; }
   .new { display:inline-block; margin-left:6px; font-size:.7rem; font-weight:700; color:#fff; background:#d9822b; padding:2px 6px; border-radius:4px; vertical-align:middle; }
+  .trainer { display:flex; align-items:center; gap:14px; margin:0 12px 14px; padding:16px 18px; border-radius:14px; text-decoration:none; color:#fff; }
+  .c7 .trainer { background:var(--c7); }  .c11 .trainer { background:var(--c11); }
+  .trainer:hover { filter:brightness(1.1); }
+  .ticon { font-size:1.6rem; }
+  .ttitle { font-weight:700; font-size:1.05rem; }
+  .tsub { font-size:.85rem; opacity:.85; margin-top:2px; }
+  .tgo { margin-left:auto; font-weight:600; background:rgba(255,255,255,.18); padding:6px 12px; border-radius:999px; white-space:nowrap; }
   .empty { color:var(--muted); padding:18px 12px; font-style:italic; }
   footer { text-align:center; color:var(--muted); font-size:.85rem; padding:10px 24px 40px; }
   .tip { display:flex; gap:10px; align-items:center; justify-content:center; }
@@ -65,12 +72,14 @@
 const CLASSES = [
   {
     id: "c7", badge: "7a", name: "Class 7a", info: "Year 7",
+    trainer: { href: "7a/trainer.html", label: "Unit 2 – Let's go to Scotland" },
     lists: [
       { unit: "Unit 2", title: "Let's go to Scotland", words: 93, href: "7a/unit2.html", isNew: true },
     ]
   },
   {
     id: "c11", badge: "LF", name: "Advanced Course (LF)", info: "Year 11",
+    trainer: { href: "lf11/trainer.html", label: "List 5 – The UK today and in the past" },
     lists: [
       { unit: "List 5", title: "The UK today and in the past", words: 30, href: "lf11/list5.html", isNew: true },
       { unit: "List 4", title: "Identity and Britishness", words: 35, href: "lf11/list4.html" },
@@ -100,6 +109,12 @@ for (const c of CLASSES) {
     ul.appendChild(li);
   }
   sec.appendChild(ul);
+  if (c.trainer) {
+    const tr = document.createElement('a');
+    tr.className = 'trainer'; tr.href = c.trainer.href;
+    tr.innerHTML = `<span class="ticon">🃏</span><span><div class="ttitle">Vocab Trainer</div><div class="tsub">Practise: ${c.trainer.label}</div></span><span class="tgo">Start ›</span>`;
+    sec.appendChild(tr);
+  }
   root.appendChild(sec);
 }
 </script>
