@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Course (LF) – Important topics</title>
+<style>
+  :root { --ink:#16233a; --muted:#5b6678; --bg:#f4f1ea; --accent:#7a2e3b; --soft:#f6e6e8; --navy:#1f3a5f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height:1.5; }
+  header { background:var(--ink); color:#fff; padding:14px 20px; }
+  .top { max-width:900px; margin:0 auto; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .home { display:inline-block; color:var(--navy); background:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:6px 14px; border-radius:999px; }
+  header h1 { font-size:1.15rem; margin:0; font-weight:600; }
+  main { max-width:900px; margin:0 auto; padding:20px 16px 50px; }
+  .intro { color:var(--muted); margin:4px 0 18px; }
+  details { background:#fff; border-radius:14px; box-shadow:0 6px 20px rgba(22,35,58,.07); margin-bottom:14px; overflow:hidden; }
+  summary { list-style:none; cursor:pointer; padding:16px 20px; display:flex; align-items:center; gap:12px; font-weight:700; font-size:1.05rem; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; margin-left:auto; font-size:1.4rem; color:var(--accent); font-weight:400; }
+  details[open] summary::after { content:"\2212"; }
+  .tag { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; padding:3px 8px; border-radius:6px; background:var(--soft); color:var(--accent); }
+  .body { padding:0 20px 18px; border-top:1px solid #eceae4; }
+  h3 { font-size:.95rem; color:var(--accent); margin:18px 0 6px; }
+  ul { margin:6px 0; padding-left:1.3em; }
+  li { margin:3px 0; }
+  .ex { font-style:italic; cursor:pointer; }
+  .ex:hover, .ex.playing { color:var(--accent); }
+  .ex::after { content:" \25B6"; font-size:.7em; font-style:normal; color:var(--accent); }
+  table { border-collapse:collapse; width:100%; margin:8px 0; font-size:.95rem; }
+  th, td { border:1px solid #dcd8cf; padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--soft); color:var(--accent); }
+  .box { background:var(--soft); border-radius:10px; padding:10px 14px; margin:10px 0; }
+  .home-bottom { text-align:center; margin-top:28px; }
+  .home-bottom .home { background:var(--navy); color:#fff; padding:10px 22px; font-size:1rem; }
+</style>
+</head>
+<body>
+<header><div class="top"><a class="home" href="../">&#8962; Home</a><h1>Advanced Course (LF) – Important topics</h1></div></header>
+<main>
+  <p class="intro">Tap a topic to open it. Tap an example sentence (&#9654;) to hear it.</p>
+  <details>
+    <summary><span class="tag">Operators</span><span>Operators for written tasks</span></summary>
+    <div class="body">
+<p>The operator tells you exactly what to do. Read it carefully before you start writing.</p>
+<table>
+<tr><th>Level</th><th>Operators</th><th>What you do</th></tr>
+<tr><td><b>I</b><br>Comprehension</td><td>outline, describe, summarize, point out, state</td><td>Give the main points of the text in your own words – no quotations, no opinion.</td></tr>
+<tr><td><b>II</b><br>Analysis</td><td>analyze, examine, explain, characterize, compare</td><td>Look at <i>how</i> the text works (structure, language, stylistic devices) and support every point with evidence from the text.</td></tr>
+<tr><td><b>III</b><br>Evaluation / creative writing</td><td>assess, comment, discuss, evaluate, justify, write (a letter, speech, …)</td><td>Give your own opinion with convincing arguments, or write a text of your own based on the material.</td></tr>
+</table>
+</div>
+  </details>
+  <details>
+    <summary><span class="tag">USA</span><span>The US political system at a glance</span></summary>
+    <div class="body">
+<table>
+<tr><th>Legislative branch</th><th>Executive branch</th><th>Judicial branch</th></tr>
+<tr><td><b>Congress</b>: Senate (100 senators, 2 per state) and House of Representatives (435 members)<br>– makes the laws</td>
+<td><b>President</b> (head of state and head of government), Vice President, cabinet<br>– carries out the laws</td>
+<td><b>Supreme Court</b> (9 justices)<br>– interprets the laws and the Constitution</td></tr>
+</table>
+<h3>Checks and balances – examples</h3>
+<ul>
+<li>The President can <b>veto</b> a bill; Congress can override the veto with a two-thirds majority.</li>
+<li>The Senate must approve the President's appointments (e.g. Supreme Court justices).</li>
+<li>The Supreme Court can declare a law <b>unconstitutional</b>.</li>
+<li>Congress can remove the President from office (impeachment).</li>
+</ul>
+<h3>Example sentences</h3>
+<ul>
+<li class="ex">The system of checks and balances prevents one branch from becoming too powerful.</li>
+<li class="ex">The Supreme Court declared the law unconstitutional.</li>
+</ul>
+</div>
+  </details>
+  <div class="home-bottom"><a class="home" href="../">&#8962; Home</a></div>
+</main>
+<script>
+const synth = window.speechSynthesis; let voice = null, cur = null;
+function pick(){ if(!synth) return; const vs = synth.getVoices(); const gb = vs.filter(v => /^en[-_]GB/i.test(v.lang));
+  voice = ['Daniel','Serena','Kate','Google UK English Female'].map(p => gb.find(v => v.name.includes(p))).find(Boolean) || gb[0] || vs.find(v => /^en/i.test(v.lang)) || null; }
+if (synth) { pick(); synth.onvoiceschanged = pick; }
+document.addEventListener('click', e => {
+  const el = e.target.closest('.ex'); if (!el || !synth) return;
+  synth.cancel(); if (cur) cur.classList.remove('playing');
+  const u = new SpeechSynthesisUtterance(el.textContent); if (voice) u.voice = voice; u.lang = voice ? voice.lang : 'en-GB'; u.rate = .95;
+  cur = el; el.classList.add('playing'); u.onend = u.onerror = () => el.classList.remove('playing'); synth.speak(u);
+});
+</script>
+</body>
+</html>
