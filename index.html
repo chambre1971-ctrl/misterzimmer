@@ -43,6 +43,10 @@
   .trainer { display:flex; align-items:center; gap:14px; margin:0 12px 14px; padding:16px 18px; border-radius:14px; text-decoration:none; color:#fff; }
   .c7 .trainer { background:var(--c7); }  .c11 .trainer { background:var(--c11); }
   .trainer:hover { filter:brightness(1.1); }
+  .topicsbtn { display:flex; align-items:center; gap:14px; margin:0 12px 10px; padding:14px 18px; border-radius:14px; text-decoration:none; color:inherit; border:2px solid; }
+  .c7 .topicsbtn { border-color:var(--c7); color:var(--c7); background:var(--c7-soft); }
+  .c11 .topicsbtn { border-color:var(--c11); color:var(--c11); background:var(--c11-soft); }
+  .topicsbtn .tgo { background:rgba(0,0,0,.06); }
   .ticon { font-size:1.6rem; }
   .ttitle { font-weight:700; font-size:1.05rem; }
   .tsub { font-size:.85rem; opacity:.85; margin-top:2px; }
@@ -72,6 +76,7 @@
 const CLASSES = [
   {
     id: "c7", badge: "7a", name: "Class 7a", info: "Year 7",
+    topics: "7a/topics.html",
     trainer: { href: "7a/trainer.html", label: "Unit 2, words 1–60" },
     lists: [
       { unit: "Unit 2", title: "Let's go to Scotland", words: 93, href: "7a/unit2.html", isNew: true },
@@ -79,6 +84,7 @@ const CLASSES = [
   },
   {
     id: "c11", badge: "LF", name: "Advanced Course (LF)", info: "Year 11",
+    topics: "lf11/topics.html",
     trainer: { href: "lf11/trainer.html", label: "List 5 – The UK today and in the past" },
     lists: [
       { unit: "List 5", title: "The UK today and in the past", words: 30, href: "lf11/list5.html", isNew: true },
@@ -109,6 +115,12 @@ for (const c of CLASSES) {
     ul.appendChild(li);
   }
   sec.appendChild(ul);
+  if (c.topics) {
+    const tp = document.createElement('a');
+    tp.className = 'topicsbtn'; tp.href = c.topics;
+    tp.innerHTML = `<span class="ticon">📌</span><span><div class="ttitle">Important topics</div><div class="tsub">Grammar, skills and more</div></span><span class="tgo">Open ›</span>`;
+    sec.appendChild(tp);
+  }
   if (c.trainer) {
     const tr = document.createElement('a');
     tr.className = 'trainer'; tr.href = c.trainer.href;
