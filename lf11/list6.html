@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migration and cross-cultural encounters</title>
+<style>
+  :root { --navy:#1f3a5f; --blue:#1f5fa8; --line:#c9d3df; --stripe:#f2f5f9; --sec:#dde5f0; --muted:#55606e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:#1c2430; background:#fff; }
+  header { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; justify-content:space-between; }
+  header h1 { font-size:1.15rem; margin:0; font-weight:600; }
+  .controls { display:flex; gap:8px; align-items:center; font-size:.9rem; }
+  .controls button { font:inherit; border:1px solid rgba(255,255,255,.5); background:transparent; color:#fff; border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .controls button[aria-pressed="true"] { background:#fff; color:var(--navy); }
+  main { max-width:1000px; margin:0 auto; padding:16px 16px 60px; }
+  .hint { color:var(--muted); font-size:.92rem; margin:4px 0 16px; }
+  h2 { font-size:1rem; color:var(--navy); background:var(--sec); margin:22px 0 0; padding:9px 12px; border-radius:8px 8px 0 0; }
+  .list { border:1px solid var(--line); border-top:none; border-radius:0 0 8px 8px; overflow:hidden; }
+  .row { display:grid; grid-template-columns:42px minmax(170px,1.1fr) 1.4fr 1.4fr; gap:0 14px; padding:12px 12px; border-top:1px solid var(--line); align-items:start; }
+  .row:first-child { border-top:none; }
+  .row:nth-child(even) { background:var(--stripe); }
+  .num { color:var(--muted); text-align:right; padding-top:3px; font-variant-numeric:tabular-nums; }
+  .word { all:unset; cursor:pointer; color:var(--blue); font-weight:700; font-size:1.05rem; line-height:1.3; border-radius:6px; padding:2px 4px; margin:-2px -4px; -webkit-tap-highlight-color:transparent; }
+  .word::after { content:" \25B6"; font-size:.75em; }
+  .word:focus-visible { outline:2px solid var(--blue); }
+  .word.playing { background:#dbe8f8; }
+  .meta { color:var(--muted); font-size:.85rem; margin-top:3px; }
+  .meta i { font-style:italic; }
+  .expl { line-height:1.4; }
+  .ex { font-style:italic; line-height:1.4; cursor:pointer; }
+  .ex:hover { color:var(--blue); }
+  .ex.playing { color:var(--blue); }
+  .top { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .home { display:inline-block; color:var(--navy); background:#fff; text-decoration:none; font-weight:600; font-size:.9rem; padding:6px 14px; border-radius:999px; }
+  .home-bottom { text-align:center; margin-top:28px; }
+  .home-bottom .home { background:var(--navy); color:#fff; padding:10px 22px; font-size:1rem; }
+  .warn { display:none; background:#fff4d6; border:1px solid #e8c766; padding:10px 12px; border-radius:8px; margin-bottom:14px; }
+  @media (max-width:700px) {
+    .row { grid-template-columns:34px 1fr; }
+    .expl, .ex { grid-column:2; margin-top:6px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><a class="home" href="../">&#8962; Home</a><h1>Migration and cross-cultural encounters</h1></div>
+  <div class="controls">
+    <span>Speed:</span>
+    <button type="button" id="normal" aria-pressed="true">Normal</button>
+    <button type="button" id="slow" aria-pressed="false">Slow</button>
+  </div>
+</header>
+<main>
+  <div class="warn" id="warn">Your browser can't read words aloud. Please try Safari or Chrome.</div>
+  <p class="hint">Tap a blue word to hear it. Tap an example sentence to hear the whole sentence.</p>
+  <div id="content"></div>
+  <div class="home-bottom"><a class="home" href="../">&#8962; Home</a></div>
+</main>
+<script>
+const DATA = {"words": [{"section": "Vocabulary"}, {"word": "to migrate", "ipa": "/maɪˈɡreɪt/", "pos": "v", "explanation": "to move from one place or country to another in order to live or work there", "example": "Most people who migrate today are young adults looking for work or education."}, {"word": "involuntary", "ipa": "/ɪnˈvɒləntri/", "pos": "adj", "explanation": "done or happening against your will, because you have no choice", "example": "War and natural disasters cause involuntary migration on a huge scale."}, {"word": "push factor", "ipa": "/ˈpʊʃ ˌfæktə/", "pos": "n", "explanation": "a reason that makes people leave the place where they live", "example": "Poverty and violence are typical push factors."}, {"word": "pull factor", "ipa": "/ˈpʊl ˌfæktə/", "pos": "n", "explanation": "a reason that attracts people to a new place", "example": "Better job opportunities in London were a strong pull factor for Eva."}, {"word": "drought", "ipa": "/draʊt/", "pos": "n", "explanation": "a long period of time with little or no rain", "example": "Repeated droughts have forced farmers in the Sahel to leave their land."}, {"word": "skilled", "ipa": "/skɪld/", "pos": "adj", "explanation": "having the training and knowledge to do a job well", "example": "Skilled migrants usually find it easier to get a visa."}, {"word": "remittance", "ipa": "/rɪˈmɪtns/", "pos": "n", "explanation": "money that migrants send back to their families in their home country", "example": "Remittances help to stimulate the economy in many poorer countries."}, {"word": "brain drain", "ipa": "/ˈbreɪn dreɪn/", "pos": "n", "explanation": "the loss of highly educated people who leave their country to work abroad", "example": "Countries of origin suffer from brain drain when their doctors move abroad."}, {"word": "dichotomy", "ipa": "/daɪˈkɒtəmi/", "pos": "n", "explanation": "a division between two things that are seen as completely opposite (formal)", "example": "King criticises the dichotomy of legal and illegal migration as too simple."}, {"word": "refugee", "ipa": "/ˌrefjuˈdʒiː/", "pos": "n", "explanation": "a person who has been forced to leave their country because of war or persecution", "example": "Munzer came to Germany as a refugee from Syria."}, {"word": "internally displaced person (IDP)", "ipa": "/ɪnˌtɜːnəli dɪsˌpleɪst ˈpɜːsn/", "pos": "n", "explanation": "a person who has been forced to leave their home but stays within their own country", "example": "Unlike a refugee, an internally displaced person has not crossed an international border.", "say": "internally displaced person"}, {"word": "asylum seeker", "ipa": "/əˈsaɪləm ˌsiːkə/", "pos": "n", "explanation": "a person who has applied for protection in another country and is waiting for a decision", "example": "Asylum seekers often wait months before they know if they may stay."}, {"word": "persecution", "ipa": "/ˌpɜːsɪˈkjuːʃn/", "pos": "n", "explanation": "cruel and unfair treatment of people because of their race, religion or political opinions", "example": "Many refugees flee persecution in their home countries."}, {"word": "to flee", "ipa": "/fliː/", "pos": "v", "explanation": "to leave a place quickly in order to escape from danger", "example": "Millions of people have fled the fighting in Sudan.", "forms": "fled, fled"}, {"word": "to seek refuge", "ipa": "/ˌsiːk ˈrefjuːdʒ/", "pos": "phr", "explanation": "to look for a safe place where you are protected from danger", "example": "The family sought refuge in a camp across the border.", "forms": "sought, sought"}, {"word": "perilous", "ipa": "/ˈperələs/", "pos": "adj", "explanation": "very dangerous (formal)", "example": "Many refugees go on a perilous journey across the Mediterranean."}, {"word": "smuggler", "ipa": "/ˈsmʌɡlə/", "pos": "n", "explanation": "a person who illegally takes people or goods from one country to another", "example": "Without documents, refugees often depend on smugglers."}, {"word": "humanitarian aid", "ipa": "/hjuːˌmænɪˈteəriən ˈeɪd/", "pos": "n", "explanation": "help such as food, water and medicine for people in a crisis", "example": "People in the refugee camp are dependent on humanitarian aid."}, {"word": "to grant sb refugee status", "ipa": "/ˌɡrɑːnt ˌrefjuˈdʒiː ˌsteɪtəs/", "pos": "phr", "explanation": "to officially accept that a person is a refugee and allow them to stay", "example": "After two years, he was finally granted refugee status.", "say": "to grant somebody refugee status"}, {"word": "bureaucratic hurdle", "ipa": "/ˌbjʊərəˌkrætɪk ˈhɜːdl/", "pos": "n", "explanation": "a problem caused by complicated official rules and procedures", "example": "Migrants have to overcome many bureaucratic hurdles in their new country."}, {"word": "prejudice", "ipa": "/ˈpredʒudɪs/", "pos": "n", "explanation": "an unfair opinion about a person or group that is not based on knowledge or experience", "example": "Lina was shocked by the prejudice she faced in Prague."}, {"word": "discrimination", "ipa": "/dɪˌskrɪmɪˈneɪʃn/", "pos": "n", "explanation": "treating a person or group worse than others because of their origin, religion, gender etc.", "example": "The UN Refugee Convention protects refugees against discrimination."}, {"word": "xenophobia", "ipa": "/ˌzenəˈfəʊbiə/", "pos": "n", "explanation": "fear or hatred of people from other countries", "example": "Negative words like “bogus asylum seekers” can lead to xenophobia."}, {"word": "host society", "ipa": "/ˈhəʊst səˌsaɪəti/", "pos": "n", "explanation": "the society of the country where migrants come to live", "example": "It takes time and effort to connect with the host society."}, {"word": "alienated", "ipa": "/ˈeɪliəneɪtɪd/", "pos": "adj", "explanation": "feeling that you do not belong to the group or place around you", "example": "Felicia sometimes felt alienated because people kept their distance."}, {"word": "transience", "ipa": "/ˈtrænziəns/", "pos": "n", "explanation": "the fact of lasting only for a short time (formal)", "example": "According to Hamid, transience is something all humans share."}, {"word": "compassion", "ipa": "/kəmˈpæʃn/", "pos": "n", "explanation": "a strong feeling of sympathy for people who are suffering and a wish to help them", "example": "Hamid hopes for more compassion for ourselves and for others."}, {"word": "empathy", "ipa": "/ˈempəθi/", "pos": "n", "explanation": "the ability to understand and share the feelings of another person", "example": "Films and stories can create empathy for migrants."}, {"word": "acculturation", "ipa": "/əˌkʌltʃəˈreɪʃn/", "pos": "n", "explanation": "the process of adapting to the culture of a new country", "example": "Acculturation can lead to integration, but also to separation or marginalisation."}, {"word": "cross-cultural encounter", "ipa": "/ˌkrɒs ˌkʌltʃərəl ɪnˈkaʊntə/", "pos": "n", "explanation": "a meeting between people from different cultures", "example": "Each of our short stories describes a cross-cultural encounter."}]};
+
+const content = document.getElementById('content');
+let list = null, n = 0;
+for (const w of DATA.words) {
+  if (w.section) {
+    const h = document.createElement('h2'); h.textContent = w.section; content.appendChild(h);
+    list = document.createElement('div'); list.className = 'list'; content.appendChild(list);
+    continue;
+  }
+  n++;
+  const row = document.createElement('div'); row.className = 'row';
+  const num = document.createElement('div'); num.className = 'num'; num.textContent = n;
+  const cell = document.createElement('div');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'word'; btn.textContent = w.word;
+  btn.dataset.say = w.say || w.word.replace(/\(.*?\)/g, '').trim();
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.innerHTML = [w.ipa ? esc(w.ipa) : '', w.pos ? '<i>(' + esc(w.pos) + ')</i>' : ''].join(' ')
+    + (w.forms ? '<br>' + esc(w.forms) : '');
+  cell.append(btn, meta);
+  const expl = document.createElement('div'); expl.className = 'expl'; expl.textContent = w.explanation;
+  const ex = document.createElement('div'); ex.className = 'ex'; ex.textContent = w.example; ex.dataset.say = w.example;
+  row.append(num, cell, expl, ex);
+  list.appendChild(row);
+}
+function esc(s) { return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+// ---- speech ----
+const synth = window.speechSynthesis;
+let voice = null, rate = 0.95;
+function pickVoice() {
+  if (!synth) return;
+  const vs = synth.getVoices();
+  const gb = vs.filter(v => /^en[-_]GB/i.test(v.lang));
+  const pref = ['Daniel', 'Serena', 'Kate', 'Arthur', 'Martha', 'Google UK English Female', 'Google UK English Male'];
+  voice = pref.map(p => gb.find(v => v.name.includes(p))).find(Boolean)
+       || gb.find(v => v.localService) || gb[0]
+       || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if (!synth) document.getElementById('warn').style.display = 'block';
+else { pickVoice(); synth.onvoiceschanged = pickVoice; }
+
+let current = null;
+function speak(el) {
+  if (!synth) return;
+  synth.cancel();
+  if (current) current.classList.remove('playing');
+  const u = new SpeechSynthesisUtterance(el.dataset.say);
+  if (voice) u.voice = voice;
+  u.lang = voice ? voice.lang : 'en-GB';
+  u.rate = rate;
+  current = el; el.classList.add('playing');
+  u.onend = u.onerror = () => el.classList.remove('playing');
+  synth.speak(u);
+}
+content.addEventListener('click', e => {
+  const t = e.target.closest('.word, .ex');
+  if (t) speak(t);
+});
+
+const bN = document.getElementById('normal'), bS = document.getElementById('slow');
+bN.onclick = () => { rate = 0.95; bN.setAttribute('aria-pressed', 'true'); bS.setAttribute('aria-pressed', 'false'); };
+bS.onclick = () => { rate = 0.6;  bS.setAttribute('aria-pressed', 'true'); bN.setAttribute('aria-pressed', 'false'); };
+</script>
+</body>
+</html>
