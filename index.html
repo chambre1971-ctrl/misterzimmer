@@ -51,6 +51,9 @@
   .ttitle { font-weight:700; font-size:1.05rem; }
   .tsub { font-size:.85rem; opacity:.85; margin-top:2px; }
   .tgo { margin-left:auto; font-weight:600; background:rgba(255,255,255,.18); padding:6px 12px; border-radius:999px; white-space:nowrap; }
+  .exam { display:flex; align-items:center; gap:14px; margin:0 12px 12px; padding:16px 18px; border-radius:14px; text-decoration:none; color:var(--ink); background:#fff4e0; border:2px solid #d9822b; }
+  .exam:hover { filter:brightness(.97); }
+  .exam .tgo { background:#d9822b; color:#fff; }
   .empty { color:var(--muted); padding:18px 12px; font-style:italic; }
   footer { text-align:center; color:var(--muted); font-size:.85rem; padding:10px 24px 40px; }
   .tip { display:flex; gap:10px; align-items:center; justify-content:center; }
@@ -78,6 +81,7 @@ const CLASSES = [
     id: "c7", badge: "7a", name: "Class 7a", info: "Year 7",
     topics: "7a/topics.html",
     trainer: { href: "7a/trainer.html", label: "Unit 2, words 1–60" },
+    exam: { href: "7a/exam2.html", title: "Exam no. 2 – Get ready!", sub: "Revision plan & listening practice · Jan 22" },
     lists: [
       { unit: "Unit 2", title: "Let's go to Scotland", words: 93, href: "7a/unit2.html", isNew: true },
     ]
@@ -115,6 +119,12 @@ for (const c of CLASSES) {
     ul.appendChild(li);
   }
   sec.appendChild(ul);
+  if (c.exam) {
+    const ex = document.createElement('a');
+    ex.className = 'exam'; ex.href = c.exam.href;
+    ex.innerHTML = `<span class="ticon">📝</span><span><div class="ttitle">${c.exam.title}</div><div class="tsub">${c.exam.sub}</div></span><span class="tgo">Open ›</span>`;
+    sec.appendChild(ex);
+  }
   if (c.topics) {
     const tp = document.createElement('a');
     tp.className = 'topicsbtn'; tp.href = c.topics;
